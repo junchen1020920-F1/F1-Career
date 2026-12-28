@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><style>@layer robin-canvas-defaults{:where(canvas,button,button *,[role="button"],[role="button"] *,[role="slider"],[role="slider"] *,[role="switch"],[role="switch"] *,[role="tab"],[role="tab"] *,input[type="button"],input[type="submit"],input[type="reset"]){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}:where(button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"]){touch-action:manipulation}input:not([type="button"]):not([type="submit"]):not([type="reset"]),textarea,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *{-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}}</style><script>(function(){
+function slug(s){
+  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
+  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
+}
+function findHashTarget(hash){
+  if(!hash||hash==='#')return null;
+  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
+  var dec=raw;
+  try{dec=decodeURIComponent(raw);}catch(e){}
+  var el=document.getElementById(raw)||document.getElementById(dec);
+  if(el)return el;
+  try{
+    if(typeof CSS!=='undefined'&&CSS.escape){
+      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
+         document.querySelector('[name="'+CSS.escape(dec)+'"]');
+    }else{
+      var named=document.getElementsByName(raw);
+      if(named&&named.length>0)return named[0];
+    }
+  }catch(e){}
+  if(el)return el;
+  var targetSlug=slug(dec);
+  if(targetSlug){
+    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for(var i=0;i<headings.length;i++){
+      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
+    }
+  }
+  return null;
+}
+function getInPageHash(a,href){
+  if(href.charAt(0)==='#')return href;
+  try{
+    var u=new URL(href,window.location.href);
+    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
+      return u.hash;
+    }
+  }catch(e){}
+  return null;
+}
+function findAnchor(target){
+  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
+  return el&&typeof el.closest==='function'?el.closest('a'):null;
+}
+function configureAnchor(a){
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  if(getInPageHash(a,href)!==null)return;
+  var t=a.getAttribute('target');
+  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
+  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
+}
+function configureAllAnchors(){
+  var anchors=document.querySelectorAll('a[href]');
+  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
+}else{
+  configureAllAnchors();
+}
+document.addEventListener('click',function(event){
+  var a=findAnchor(event.target);
+  if(a)configureAnchor(a);
+},{capture:true});
+document.addEventListener('click',function(event){
+  if(event.defaultPrevented)return;
+  var a=findAnchor(event.target);
+  if(!a)return;
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  var hash=getInPageHash(a,href);
+  if(hash===null)return;
+  event.preventDefault();
+  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
+  var targetEl=findHashTarget(hash);
+  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>F1 2025 3D 車手生涯</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap');
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background-color: #09090b;
+            color: #fff;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #game-canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .rpm-led {
+            width: 10px;
+            height: 6px;
+            border-radius: 2px;
+            background: #27272a;
+            transition: background 0.05s, box-shadow 0.05s;
+        }
+        .rpm-green.on { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+        .rpm-red.on { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+        .rpm-purple.on { background: #a855f7; box-shadow: 0 0 10px #a855f7; }
+
+        .menu-bg-overlay {
+            background:
+                radial-gradient(circle at 72% 48%, rgba(220, 38, 38, 0.28) 0%, rgba(15, 23, 42, 0.1) 42%, rgba(5, 7, 13, 0.88) 100%),
+                linear-gradient(105deg, rgba(5, 7, 13, 0.94) 0%, rgba(5, 7, 13, 0.72) 45%, rgba(5, 7, 13, 0.22) 100%);
+        }
+        .menu-speed-lines {
+            background-image: repeating-linear-gradient(
+                -18deg,
+                rgba(255, 255, 255, 0.04) 0px,
+                rgba(255, 255, 255, 0.04) 1px,
+                transparent 1px,
+                transparent 28px
+            );
+            mask-image: linear-gradient(to left, rgba(0,0,0,0.85), transparent 70%);
+            -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,0.85), transparent 70%);
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.-right-24{right:-6rem}.bottom-4{bottom:1rem}.left-1\/2{left:50%}.left-4{left:1rem}.right-4{right:1rem}.top-1\/2{top:50%}.top-20{top:5rem}.top-36{top:9rem}.top-4{top:1rem}.top-6{top:1.5rem}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.mr-1{margin-right:0.25rem}.mt-1{margin-top:0.25rem}.mt-6{margin-top:1.5rem}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2\.5{height:0.625rem}.h-3{height:0.75rem}.h-36{height:9rem}.h-4{height:1rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-\[520px\]{height:520px}.h-full{height:100%}.w-16{width:4rem}.w-2\.5{width:0.625rem}.w-36{width:9rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-\[520px\]{width:520px}.w-fit{width:-moz-fit-content;width:fit-content}.w-full{width:100%}.w-px{width:1px}.min-w-\[290px\]{min-width:290px}.min-w-\[90px\]{min-width:90px}.max-w-5xl{max-width:64rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-300\/60{border-color:rgb(252 211 77 / 0.6)}.border-amber-400\/50{border-color:rgb(251 191 36 / 0.5)}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-emerald-400\/60{border-color:rgb(52 211 153 / 0.6)}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-red-400\/60{border-color:rgb(248 113 113 / 0.6)}.border-red-500\/50{border-color:rgb(239 68 68 / 0.5)}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-zinc-700{--tw-border-opacity:1;border-color:rgb(63 63 70 / var(--tw-border-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/85{background-color:rgb(245 158 11 / 0.85)}.bg-amber-500\/90{background-color:rgb(245 158 11 / 0.9)}.bg-amber-600\/80{background-color:rgb(217 119 6 / 0.8)}.bg-black\/30{background-color:rgb(0 0 0 / 0.3)}.bg-black\/40{background-color:rgb(0 0 0 / 0.4)}.bg-black\/60{background-color:rgb(0 0 0 / 0.6)}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-emerald-600\/85{background-color:rgb(5 150 105 / 0.85)}.bg-red-500{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-red-600\/20{background-color:rgb(220 38 38 / 0.2)}.bg-red-600\/85{background-color:rgb(220 38 38 / 0.85)}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-zinc-700\/80{background-color:rgb(63 63 70 / 0.8)}.bg-zinc-800{--tw-bg-opacity:1;background-color:rgb(39 39 42 / var(--tw-bg-opacity, 1))}.bg-zinc-800\/80{background-color:rgb(39 39 42 / 0.8)}.bg-zinc-900{--tw-bg-opacity:1;background-color:rgb(24 24 27 / var(--tw-bg-opacity, 1))}.bg-zinc-900\/80{background-color:rgb(24 24 27 / 0.8)}.bg-zinc-900\/90{background-color:rgb(24 24 27 / 0.9)}.bg-zinc-950\/90{background-color:rgb(9 9 11 / 0.9)}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-7{padding-left:1.75rem;padding-right:1.75rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.pb-2{padding-bottom:0.5rem}.pb-4{padding-bottom:1rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.font-sans{font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-none{line-height:1}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-black{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-purple-400{--tw-text-opacity:1;color:rgb(192 132 252 / var(--tw-text-opacity, 1))}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-zinc-200{--tw-text-opacity:1;color:rgb(228 228 231 / var(--tw-text-opacity, 1))}.text-zinc-300{--tw-text-opacity:1;color:rgb(212 212 216 / var(--tw-text-opacity, 1))}.text-zinc-400{--tw-text-opacity:1;color:rgb(161 161 170 / var(--tw-text-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-amber-500\/30{--tw-shadow-color:rgb(245 158 11 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-red-600\/30{--tw-shadow-color:rgb(220 38 38 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.blur-\[120px\]{--tw-blur:blur(120px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-100{transition-duration:100ms}.duration-75{transition-duration:75ms}.hover\:bg-amber-400:hover{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-500\/80:hover{background-color:rgb(245 158 11 / 0.8)}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-red-500:hover{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.hover\:bg-red-600\/80:hover{background-color:rgb(220 38 38 / 0.8)}.hover\:bg-white\/15:hover{background-color:rgb(255 255 255 / 0.15)}.hover\:bg-zinc-600\/80:hover{background-color:rgb(82 82 91 / 0.8)}.hover\:bg-zinc-700:hover{--tw-bg-opacity:1;background-color:rgb(63 63 70 / var(--tw-bg-opacity, 1))}.hover\:bg-zinc-700\/80:hover{background-color:rgb(63 63 70 / 0.8)}.hover\:bg-zinc-800\/80:hover{background-color:rgb(39 39 42 / 0.8)}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:bg-amber-400:active{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.active\:bg-emerald-500:active{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.active\:bg-red-500:active{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.active\:bg-white\/30:active{background-color:rgb(255 255 255 / 0.3)}@media (min-width: 640px){.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}}@media (min-width: 768px){.md\:col-span-2{grid-column:span 2 / span 2}.md\:h-44{height:11rem}.md\:w-44{width:11rem}.md\:min-w-\[360px\]{min-width:360px}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.md\:p-10{padding:2.5rem}.md\:p-12{padding:3rem}.md\:text-3xl{font-size:1.875rem;line-height:2.25rem}.md\:text-6xl{font-size:3.75rem;line-height:1}.md\:text-base{font-size:1rem;line-height:1.5rem}.md\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 1024px){.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}</style></head>
+<body>
+
+    <!-- 3D 畫布容器 -->
+    <div id="game-canvas-container"><canvas width="2296" height="1316" style="display: block; width: 1148px; height: 658px;"></canvas></div>
+
+    <!-- 訊息提示框 -->
+    <div id="toast-box" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full bg-zinc-900/90 border border-red-500/50 text-white font-bold text-sm shadow-2xl transition-all"></div>
+
+    <!-- 1. 主選單 -->
+    <div id="screen-menu" class="fixed inset-0 z-20 flex flex-col justify-between p-6 md:p-12 menu-bg-overlay overflow-hidden">
+        <div class="pointer-events-none absolute inset-0 menu-speed-lines"></div>
+        <div class="pointer-events-none absolute -right-24 top-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full bg-red-600/20 blur-[120px]"></div>
+
+        <div class="relative z-10 flex items-center gap-3">
+            <span class="text-zinc-300 text-xs md:text-sm font-semibold tracking-widest uppercase">3D Driver Career</span>
+        </div>
+
+        <div class="relative z-10 max-w-lg my-auto">
+            <h1 class="text-4xl md:text-6xl font-black italic tracking-tight leading-none mb-3">
+                追逐<span class="text-red-500">世界冠軍</span><br>榮耀時刻
+            </h1>
+            <p class="text-zinc-300 text-sm md:text-base mb-8">
+                選擇 2025 賽季車隊，體驗全新 Albert Park 賽道、8 速 F1 數位遙測儀表板與四段式 ERS 電能部署系統。
+            </p>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="openTeamSelect('career')" class="px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 active:scale-95 transition font-black tracking-wide text-white shadow-lg shadow-red-600/30">
+                    開始車手生涯
+                </button>
+                <button onclick="openTeamSelect('quick')" class="px-7 py-3.5 rounded-xl glass-panel hover:bg-white/15 active:scale-95 transition font-bold tracking-wide text-white">
+                    快速賽事
+                </button>
+                <button onclick="toggleHelp(true)" class="px-5 py-3.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-700/80 active:scale-95 transition font-semibold text-zinc-200 border border-white/10">
+                    操作說明
+                </button>
+                <button onclick="copyFullCode()" class="px-5 py-3.5 rounded-xl bg-zinc-900/80 hover:bg-zinc-800/80 active:scale-95 transition font-semibold text-amber-400 border border-amber-500/40">
+                    複製完整程式碼
+                </button>
+            </div>
+        </div>
+
+        <div class="relative z-10 text-xs text-zinc-400 flex flex-wrap gap-4">
+            <span>⌨️ 鍵盤: WASD / 方向鍵</span>
+            <span>⚡ 電能模式: E 鍵切換</span>
+            <span>🚀 超車加速: Shift / 空白鍵</span>
+        </div>
+    </div>
+
+    <!-- 操作說明彈窗 -->
+    <div id="modal-help" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/75 p-4">
+        <div class="glass-panel rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <h2 class="text-2xl font-black mb-4">操作與 ERS 電能說明</h2>
+            <div class="space-y-3 text-sm text-zinc-200 mb-6">
+                <div class="flex justify-between border-b border-white/10 pb-2"><span>油門 / 加速</span><span class="font-bold text-emerald-400">W / ↑</span></div>
+                <div class="flex justify-between border-b border-white/10 pb-2"><span>煞車 / 減速</span><span class="font-bold text-red-400">S / ↓</span></div>
+                <div class="flex justify-between border-b border-white/10 pb-2"><span>左右轉向</span><span class="font-bold text-sky-400">A / D 或 ← / →</span></div>
+                <div class="flex justify-between border-b border-white/10 pb-2"><span>切換電能模式</span><span class="font-bold text-amber-400">E 鍵 (或點擊 HUD 按鈕)</span></div>
+                <div class="flex justify-between border-b border-white/10 pb-2"><span>強制超車模式</span><span class="font-bold text-red-400">Shift / 空白鍵</span></div>
+                <div class="flex justify-between border-b border-white/10 pb-2"><span>進站維修</span><span class="font-bold text-amber-400">P 鍵</span></div>
+                <div class="pt-2 text-xs text-zinc-400 space-y-1">
+                    <p>• <b class="text-white">賽道限制</b>：可駛出路緣石，但累計超出 3 次將罰時 +5 秒</p>
+                    <p>• <b class="text-sky-400">回收</b> 300 / <b class="text-emerald-400">正常</b> 320 / <b class="text-amber-400">排位</b> 330 / <b class="text-red-400">超車</b> 350 km/h</p>
+                </div>
+            </div>
+            <button onclick="toggleHelp(false)" class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold transition">了解了</button>
+        </div>
+    </div>
+
+    <!-- 2. 車隊選擇 -->
+    <div id="screen-teams" class="fixed inset-0 z-20 hidden flex-col p-6 md:p-10 bg-zinc-950/90 overflow-y-auto">
+        <div class="flex justify-between items-center mb-6 max-w-5xl mx-auto w-full">
+            <div>
+                <h2 class="text-3xl font-black italic">選擇 2025 車隊</h2>
+                <p class="text-zinc-400 text-sm">每支車隊擁有專屬塗裝與賽車調校風格</p>
+            </div>
+            <button onclick="showScreen('screen-menu')" class="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sm font-bold">返回主選單</button>
+        </div>
+        <div id="team-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto w-full"></div>
+    </div>
+
+    <!-- 3. 圍場中心 -->
+    <div id="screen-hub" class="fixed inset-0 z-20 hidden flex-col p-6 md:p-10 bg-zinc-950/92 overflow-y-auto">
+        <div class="max-w-5xl mx-auto w-full space-y-6">
+            <div class="flex flex-wrap justify-between items-center gap-4 border-b border-white/10 pb-4">
+                <div>
+                    <div id="hub-team-badge" class="inline-block px-3 py-1 rounded text-xs font-black mb-1 bg-red-600">FERRARI</div>
+                    <h2 class="text-2xl md:text-3xl font-black italic">2025 車手生涯圍場</h2>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="glass-panel px-4 py-2 rounded-xl text-right">
+                        <div class="text-[11px] text-zinc-400">研發資金</div>
+                        <div id="hub-money" class="text-lg font-black text-emerald-400">$1,200,000</div>
+                    </div>
+                    <div class="glass-panel px-4 py-2 rounded-xl text-right">
+                        <div class="text-[11px] text-zinc-400">車手積分</div>
+                        <div id="hub-points" class="text-lg font-black text-amber-400">0 PTS</div>
+                    </div>
+                    <button onclick="showScreen('screen-menu')" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-bold">主選單</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="glass-panel p-5 rounded-2xl md:col-span-2 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-red-400 uppercase tracking-widest">下一站大獎賽</span>
+                        <h3 id="hub-track-name" class="text-2xl font-black mt-1">澳洲大獎賽 (Albert Park)</h3>
+                        <p id="hub-track-desc" class="text-sm text-zinc-400 mt-1">共 2 圈 • 依 T1–T14 實體佈局設計</p>
+                    </div>
+                    <div class="mt-6 flex flex-wrap gap-3">
+                        <button onclick="startQualifying()" class="px-7 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black tracking-wide transition shadow-lg shadow-amber-500/30">
+                            進行排位賽 (1圈)
+                        </button>
+                        <button onclick="startRace()" class="px-8 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 font-black tracking-wide transition shadow-lg shadow-red-600/30">
+                            直接前往正賽
+                        </button>
+                        <select id="hub-track-select" onchange="selectTrack(this.value)" class="px-4 py-3 rounded-xl bg-zinc-900 border border-white/15 text-sm font-bold text-white outline-none">
+                            <option value="0">澳洲 - 墨爾本 (Albert Park)</option>
+                            <option value="1">日本 - 鈴鹿 (Suzuka)</option>
+                            <option value="2">義大利 - 蒙札 (Monza)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-5 rounded-2xl space-y-3">
+                    <h3 class="font-black text-lg mb-2">賽車研發升級</h3>
+                    <div class="flex justify-between items-center bg-black/30 p-2.5 rounded-xl">
+                        <div>
+                            <div class="text-xs text-zinc-400">動力單元 (極速)</div>
+                            <div id="upg-engine-lvl" class="font-bold text-sm">Lv. 1</div>
+                        </div>
+                        <button onclick="upgradePart('engine')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold">$500k</button>
+                    </div>
+                    <div class="flex justify-between items-center bg-black/30 p-2.5 rounded-xl">
+                        <div>
+                            <div class="text-xs text-zinc-400">空力套件 (抓地力)</div>
+                            <div id="upg-aero-lvl" class="font-bold text-sm">Lv. 1</div>
+                        </div>
+                        <button onclick="upgradePart('aero')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold">$500k</button>
+                    </div>
+                    <div class="flex justify-between items-center bg-black/30 p-2.5 rounded-xl">
+                        <div>
+                            <div class="text-xs text-zinc-400">ERS 電能系統</div>
+                            <div id="upg-ers-lvl" class="font-bold text-sm">Lv. 1</div>
+                        </div>
+                        <button onclick="upgradePart('ers')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold">$500k</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. 比賽 HUD -->
+    <div id="screen-race" class="fixed inset-0 z-10 hidden pointer-events-none">
+        <!-- 起跑 5 盞紅燈 -->
+        <div id="start-lights" class="fixed top-20 left-1/2 -translate-x-1/2 flex gap-3 p-3 rounded-2xl bg-black/80 border border-white/15 shadow-2xl">
+            <div class="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700" id="light-1"></div>
+            <div class="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700" id="light-2"></div>
+            <div class="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700" id="light-3"></div>
+            <div class="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700" id="light-4"></div>
+            <div class="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700" id="light-5"></div>
+        </div>
+
+        <!-- 左上角：名次 / 圈數 / 時間 -->
+        <div class="fixed top-4 left-4 flex flex-col gap-2 pointer-events-auto">
+            <div class="glass-panel px-4 py-2 rounded-xl flex items-center gap-4">
+                <div>
+                    <div class="text-[10px] text-zinc-400 font-bold">POS</div>
+                    <div id="hud-pos" class="text-2xl font-black italic text-white leading-none">P1<span class="text-xs text-zinc-400">/20</span></div>
+                </div>
+                <div class="w-px h-7 bg-white/15"></div>
+                <div>
+                    <div class="text-[10px] text-zinc-400 font-bold">LAP</div>
+                    <div id="hud-lap" class="text-2xl font-black italic text-white leading-none">1<span class="text-xs text-zinc-400">/2</span></div>
+                </div>
+                <div class="w-px h-7 bg-white/15"></div>
+                <div>
+                    <div class="text-[10px] text-zinc-400 font-bold">TIME</div>
+                    <div id="hud-time" class="text-lg font-mono font-bold text-zinc-200 leading-none">00:00.0</div>
+                </div>
+            </div>
+            <!-- 單圈計時 -->
+            <div class="glass-panel px-4 py-1.5 rounded-xl flex items-center gap-4 text-xs font-mono">
+                <div>
+                    <span class="text-[9px] font-sans font-bold text-zinc-400 mr-1">CURR</span>
+                    <span id="hud-lap-curr" class="font-bold text-white">00:00.0</span>
+                </div>
+                <div class="w-px h-4 bg-white/15"></div>
+                <div>
+                    <span class="text-[9px] font-sans font-bold text-zinc-400 mr-1">BEST</span>
+                    <span id="hud-lap-best" class="font-bold text-purple-400">--:--.-</span>
+                </div>
+            </div>
+            <!-- 三個賽段計時 -->
+            <div class="glass-panel px-3 py-1 rounded-xl flex items-center gap-3 text-[11px] font-mono">
+                <div><span class="text-[9px] font-sans font-bold text-zinc-400 mr-1">S1</span><span id="hud-s1" class="font-bold text-zinc-300">--.-</span></div>
+                <div class="w-px h-3 bg-white/15"></div>
+                <div><span class="text-[9px] font-sans font-bold text-zinc-400 mr-1">S2</span><span id="hud-s2" class="font-bold text-zinc-300">--.-</span></div>
+                <div class="w-px h-3 bg-white/15"></div>
+                <div><span class="text-[9px] font-sans font-bold text-zinc-400 mr-1">S3</span><span id="hud-s3" class="font-bold text-zinc-300">--.-</span></div>
+            </div>
+            <!-- 賽道限制警告 -->
+            <div id="hud-limits-box" class="glass-panel px-3 py-1 rounded-xl flex items-center gap-2 text-[11px] font-bold">
+                <span class="text-zinc-400">TRACK LIMITS:</span>
+                <span id="hud-offtrack-count" class="text-emerald-400">0/3</span>
+                <span id="hud-penalty-badge" class="hidden px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px]">+5s</span>
+            </div>
+            <button onclick="exitToHub()" class="w-fit px-3 py-1 rounded-lg bg-black/60 hover:bg-red-600/80 border border-white/15 text-xs font-bold transition">
+                ✕ 離開比賽
+            </button>
+            <button id="btn-assist-toggle" onclick="toggleAssist()" class="w-fit px-3 py-1 rounded-lg bg-zinc-700/80 hover:bg-zinc-600/80 border border-white/15 text-xs font-bold transition">
+                駕駛輔助: OFF
+            </button>
+            <button id="btn-pit-stop" onclick="triggerPitStop()" class="w-fit px-3 py-1 rounded-lg bg-amber-600/80 hover:bg-amber-500/80 border border-amber-400/50 text-xs font-bold transition">
+                進站維修 [P]
+            </button>
+        </div>
+
+        <!-- 進站維修中提示 -->
+        <div id="pit-overlay" class="fixed top-36 left-1/2 -translate-x-1/2 hidden px-6 py-3 rounded-2xl bg-amber-500/90 text-black font-black text-lg tracking-wider shadow-2xl border-2 border-white">
+            🔧 PIT STOP 換胎充電中... <span id="pit-timer">2.5</span>s
+        </div>
+
+        <!-- 右上角：SVG 即時賽道小地圖 -->
+        <div class="fixed top-4 right-4 glass-panel p-2.5 rounded-2xl w-36 h-36 md:w-44 md:h-44 flex flex-col">
+            <div id="minimap-name" class="text-[10px] font-bold text-zinc-400 text-center uppercase tracking-wider mb-1">ALBERT PARK</div>
+            <svg id="track-minimap" viewBox="-120 -120 240 240" class="w-full h-full">
+                <path id="minimap-path" d="M -3.6 -38.8 L -3.3 -40.0 L -3.0 -41.4 L -2.8 -42.8 L -2.6 -44.1 L -2.5 -45.5 L -2.4 -46.9 L -2.3 -48.2 L -2.2 -49.6 L -2.1 -51.0 L -2.0 -52.4 L -2.0 -53.7 L -1.9 -55.1 L -1.8 -56.5 L -1.8 -57.9 L -1.7 -59.2 L -1.6 -60.6 L -1.5 -62.0 L -1.4 -63.3 L -1.3 -64.7 L -1.1 -66.1 L -0.9 -67.4 L -0.7 -68.8 L -0.4 -70.1 L -0.2 -71.5 L 0.1 -72.8 L 0.4 -74.1 L 0.7 -75.5 L 1.1 -76.8 L 1.4 -78.1 L 1.8 -79.5 L 2.1 -80.8 L 2.5 -82.1 L 3.0 -83.4 L 3.5 -84.7 L 4.0 -86.0 L 4.6 -87.2 L 5.2 -88.4 L 5.9 -89.6 L 6.7 -90.7 L 7.7 -91.7 L 8.7 -92.5 L 9.9 -93.3 L 11.1 -93.9 L 12.4 -94.3 L 13.8 -94.7 L 15.1 -94.9 L 16.5 -95.0 L 17.9 -95.0 L 19.2 -94.9 L 20.6 -94.7 L 21.9 -94.4 L 23.2 -94.0 L 24.5 -93.4 L 25.7 -92.8 L 26.8 -92.0 L 27.9 -91.2 L 29.0 -90.3 L 30.0 -89.4 L 31.0 -88.4 L 31.9 -87.4 L 32.8 -86.4 L 33.7 -85.4 L 34.6 -84.3 L 35.4 -83.2 L 36.3 -82.1 L 37.0 -81.0 L 37.8 -79.9 L 38.6 -78.7 L 39.3 -77.6 L 40.0 -76.4 L 40.7 -75.2 L 41.4 -74.0 L 42.0 -72.8 L 42.6 -71.6 L 43.2 -70.3 L 43.8 -69.1 L 44.4 -67.8 L 44.9 -66.6 L 45.4 -65.3 L 45.9 -64.0 L 46.4 -62.7 L 46.8 -61.4 L 47.3 -60.1 L 47.7 -58.8 L 48.0 -57.5 L 48.4 -56.2 L 48.8 -54.9 L 49.1 -53.5 L 49.5 -52.2 L 49.8 -50.9 L 50.1 -49.5 L 50.3 -48.2 L 50.6 -46.8 L 50.8 -45.5 L 51.0 -44.1 L 51.2 -42.8 L 51.4 -41.4 L 51.5 -40.0 L 51.7 -38.7 L 51.7 -37.3 L 51.8 -35.9 L 51.8 -34.6 L 51.8 -33.2 L 51.8 -31.8 L 51.7 -30.5 L 51.6 -29.1 L 51.4 -27.7 L 51.3 -26.4 L 51.1 -25.0 L 50.8 -23.6 L 50.6 -22.3 L 50.3 -21.0 L 50.1 -19.6 L 49.8 -18.3 L 49.5 -16.9 L 49.1 -15.6 L 48.8 -14.3 L 48.5 -12.9 L 48.2 -11.6 L 47.8 -10.3 L 47.5 -8.9 L 47.1 -7.6 L 46.8 -6.3 L 46.4 -5.0 L 46.1 -3.6 L 45.8 -2.3 L 45.4 -1.0 L 45.1 0.4 L 44.7 1.7 L 44.3 3.0 L 43.9 4.3 L 43.4 5.6 L 43.0 6.9 L 42.5 8.2 L 42.1 9.5 L 41.6 10.8 L 41.1 12.1 L 40.7 13.4 L 40.3 14.7 L 39.8 16.0 L 39.4 17.3 L 39.1 18.6 L 38.7 19.9 L 38.5 21.3 L 38.2 22.6 L 38.0 24.0 L 37.9 25.3 L 37.8 26.7 L 37.8 28.1 L 37.8 29.5 L 37.9 30.8 L 38.1 32.2 L 38.2 33.5 L 38.4 34.9 L 38.6 36.3 L 38.8 37.6 L 39.0 39.0 L 39.2 40.3 L 39.4 41.7 L 39.6 43.1 L 39.7 44.4 L 39.7 45.8 L 39.8 47.2 L 39.7 48.5 L 39.6 49.9 L 39.4 51.3 L 39.1 52.6 L 38.9 54.0 L 38.6 55.3 L 38.3 56.6 L 37.9 58.0 L 37.6 59.3 L 37.2 60.6 L 36.8 61.9 L 36.3 63.2 L 35.8 64.5 L 35.3 65.8 L 34.8 67.0 L 34.2 68.3 L 33.6 69.5 L 33.0 70.7 L 32.3 71.9 L 31.6 73.1 L 30.9 74.3 L 30.1 75.4 L 29.3 76.5 L 28.5 77.6 L 27.6 78.6 L 26.7 79.7 L 25.8 80.7 L 24.8 81.7 L 23.9 82.7 L 22.9 83.6 L 21.9 84.6 L 20.9 85.5 L 19.8 86.4 L 18.7 87.2 L 17.6 88.0 L 16.5 88.8 L 15.3 89.5 L 14.1 90.2 L 12.9 90.9 L 11.7 91.5 L 10.4 92.0 L 9.2 92.5 L 7.9 93.0 L 6.6 93.4 L 5.2 93.7 L 3.9 94.0 L 2.5 94.3 L 1.2 94.5 L -0.2 94.7 L -1.5 94.8 L -2.9 94.9 L -4.3 95.0 L -5.6 95.0 L -7.0 95.0 L -8.4 94.9 L -9.8 94.8 L -11.1 94.6 L -12.5 94.4 L -13.8 94.2 L -15.2 93.9 L -16.5 93.5 L -17.8 93.1 L -19.1 92.6 L -20.3 92.1 L -21.6 91.5 L -22.8 90.9 L -24.0 90.3 L -25.2 89.6 L -26.4 88.9 L -27.6 88.1 L -28.7 87.4 L -29.8 86.6 L -30.9 85.8 L -32.0 84.9 L -33.1 84.0 L -34.1 83.1 L -35.1 82.2 L -36.1 81.3 L -37.1 80.3 L -38.1 79.3 L -39.0 78.3 L -39.9 77.3 L -40.7 76.2 L -41.6 75.2 L -42.4 74.0 L -43.2 72.9 L -43.9 71.8 L -44.7 70.6 L -45.4 69.4 L -46.0 68.2 L -46.7 67.0 L -47.3 65.8 L -47.9 64.6 L -48.4 63.3 L -48.9 62.0 L -49.4 60.7 L -49.9 59.4 L -50.3 58.1 L -50.7 56.8 L -51.0 55.5 L -51.3 54.1 L -51.5 52.8 L -51.7 51.4 L -51.8 50.1 L -51.8 48.7 L -51.8 47.3 L -51.8 45.9 L -51.7 44.6 L -51.6 43.2 L -51.4 41.8 L -51.3 40.5 L -51.1 39.1 L -50.9 37.8 L -50.6 36.4 L -50.3 35.1 L -50.1 33.7 L -49.8 32.4 L -49.5 31.1 L -49.2 29.7 L -48.9 28.4 L -48.5 27.0 L -48.2 25.7 L -47.9 24.4 L -47.5 23.1 L -47.0 21.8 L -46.5 20.5 L -46.0 19.2 L -45.4 18.0 L -44.9 16.7 L -44.3 15.5 L -43.7 14.3 L -43.1 13.0 L -42.5 11.8 L -41.9 10.5 L -41.4 9.3 L -40.9 8.0 L -40.4 6.7 L -40.0 5.4 L -39.6 4.1 L -39.3 2.8 L -39.1 1.4 L -38.9 0.0 L -38.9 -1.3 L -39.0 -2.7 L -39.2 -4.1 L -39.4 -5.4 L -39.6 -6.8 L -39.9 -8.1 L -40.2 -9.4 L -40.6 -10.8 L -40.9 -12.1 L -41.3 -13.4 L -41.6 -14.8 L -41.9 -16.1 L -42.1 -17.5 L -42.3 -18.8 L -42.4 -20.2 L -42.4 -21.6 L -42.2 -22.9 L -41.9 -24.3 L -41.5 -25.6 L -41.0 -26.9 L -40.5 -28.1 L -39.9 -29.4 L -39.3 -30.6 L -38.6 -31.8 L -37.8 -32.9 L -37.0 -34.0 L -36.2 -35.1 L -35.3 -36.2 L -34.3 -37.2 L -33.3 -38.1 L -32.2 -39.0 L -31.1 -39.7 L -29.9 -40.3 L -28.5 -40.6 L -27.2 -40.5 L -25.9 -40.2 L -24.6 -39.7 L -23.3 -39.2 L -22.1 -38.5 L -20.9 -37.9 L -19.7 -37.2 L -18.5 -36.5 L -17.3 -35.8 L -16.1 -35.2 L -14.8 -34.6 L -13.5 -34.2 L -12.1 -34.1 L -10.8 -34.0 L -9.4 -33.9 L -8.0 -34.0 L -6.7 -34.4 L -5.6 -35.2 L -4.8 -36.3 L -4.1 -37.5 Z" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"></path>
+                <g id="minimap-ai-dots"></g>
+                <circle id="minimap-player-dot" cx="0" cy="0" r="8" fill="#ef4444" stroke="#ffffff" stroke-width="3"></circle>
+            </svg>
+        </div>
+
+        <!-- 下方中央：F1 25 數位遙測儀表板 -->
+        <div class="fixed bottom-4 left-1/2 -translate-x-1/2 glass-panel px-5 py-3 rounded-2xl flex flex-col items-center gap-2 min-w-[290px] md:min-w-[360px] pointer-events-auto">
+            <div class="flex gap-1.5" id="rpm-leds">
+                <div class="rpm-led rpm-green"></div><div class="rpm-led rpm-green"></div><div class="rpm-led rpm-green"></div><div class="rpm-led rpm-green"></div>
+                <div class="rpm-led rpm-red"></div><div class="rpm-led rpm-red"></div><div class="rpm-led rpm-red"></div><div class="rpm-led rpm-red"></div>
+                <div class="rpm-led rpm-purple"></div><div class="rpm-led rpm-purple"></div>
+            </div>
+
+            <div class="flex items-center justify-between w-full gap-4">
+                <div class="flex gap-2 h-14 items-end">
+                    <div class="flex flex-col items-center gap-1">
+                        <div class="w-2.5 h-10 bg-zinc-800 rounded-full overflow-hidden flex items-end">
+                            <div id="hud-brk-bar" class="w-full bg-red-500 transition-all duration-75" style="height: 0%"></div>
+                        </div>
+                        <span class="text-[9px] font-bold text-zinc-400">BRK</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1">
+                        <div class="w-2.5 h-10 bg-zinc-800 rounded-full overflow-hidden flex items-end">
+                            <div id="hud-thr-bar" class="w-full bg-emerald-400 transition-all duration-75" style="height: 0%"></div>
+                        </div>
+                        <span class="text-[9px] font-bold text-zinc-400">THR</span>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <div class="text-[10px] font-bold text-zinc-400">GEAR</div>
+                    <div id="hud-gear" class="text-4xl font-black italic text-white leading-none">N</div>
+                </div>
+
+                <div class="text-right min-w-[90px]">
+                    <div id="hud-speed" class="text-4xl font-black italic tracking-tight text-white leading-none">0</div>
+                    <div class="text-[10px] font-bold text-zinc-400">KM/H</div>
+                </div>
+            </div>
+
+            <div class="w-full flex items-center gap-2 pt-1 border-t border-white/10">
+                <button id="btn-ers-mode" onclick="cycleErsMode()" class="px-2.5 py-1 rounded-lg border text-[11px] font-black transition active:scale-95 text-emerald-400 border-emerald-500/40 bg-emerald-500/20">
+                    MODE: 正常 [E]
+                </button>
+                <div class="flex-1 h-2.5 bg-zinc-800 rounded-full overflow-hidden">
+                    <div id="hud-ers-bar" class="h-full bg-amber-400 transition-all duration-100" style="width: 100%"></div>
+                </div>
+                <span id="hud-ers-pct" class="text-[11px] font-mono font-bold text-amber-400 w-9 text-right">100%</span>
+            </div>
+        </div>
+
+        <!-- 觸控 / 螢幕虛擬按鈕（手機與平板皆可使用） -->
+        <div class="fixed bottom-4 left-4 flex gap-2.5 pointer-events-auto z-20">
+            <button id="touch-left" class="w-16 h-16 rounded-2xl glass-panel font-black text-2xl active:bg-white/30 active:scale-95 transition select-none">◀</button>
+            <button id="touch-right" class="w-16 h-16 rounded-2xl glass-panel font-black text-2xl active:bg-white/30 active:scale-95 transition select-none">▶</button>
+        </div>
+        <div class="fixed bottom-4 right-4 flex flex-col items-end gap-2.5 pointer-events-auto z-20">
+            <button id="touch-boost" class="px-4 h-11 rounded-xl bg-amber-500/85 border border-amber-300/60 text-black font-black text-xs tracking-wide active:bg-amber-400 active:scale-95 transition select-none shadow-lg">
+                🚀 超車加速
+            </button>
+            <div class="flex gap-2.5">
+                <button id="touch-brake" class="w-16 h-16 rounded-2xl bg-red-600/85 border border-red-400/60 font-black text-sm active:bg-red-500 active:scale-95 transition select-none shadow-lg">煞車</button>
+                <button id="touch-gas" class="w-16 h-16 rounded-2xl bg-emerald-600/85 border border-emerald-400/60 font-black text-sm active:bg-emerald-500 active:scale-95 transition select-none shadow-lg">油門</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. 比賽結算畫面 -->
+    <div id="screen-result" class="fixed inset-0 z-30 hidden items-center justify-center bg-black/80 p-4">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-8 text-center shadow-2xl">
+            <div id="res-subtitle" class="text-xs font-bold text-red-400 tracking-widest uppercase mb-1">方格旗揮動 • 比賽結束</div>
+            <h2 id="res-pos" class="text-5xl font-black italic text-white mb-2">P1</h2>
+            <p id="res-time" class="text-zinc-300 font-mono mb-1">完賽時間: 01:23.4</p>
+            <p id="res-best-lap" class="text-purple-400 text-sm font-mono font-bold mb-6">最快單圈: --:--.-</p>
+            <div id="res-rewards-grid" class="grid grid-cols-2 gap-3 mb-6">
+                <div class="bg-black/40 p-3 rounded-xl">
+                    <div class="text-xs text-zinc-400">獲得積分</div>
+                    <div id="res-pts" class="text-xl font-black text-amber-400">+25</div>
+                </div>
+                <div class="bg-black/40 p-3 rounded-xl">
+                    <div class="text-xs text-zinc-400">獎金收入</div>
+                    <div id="res-money" class="text-xl font-black text-emerald-400">+$600k</div>
+                </div>
+            </div>
+            <button id="btn-result-action" onclick="exitToHub()" class="w-full py-3.5 rounded-xl bg-red-600 hover:bg-red-500 font-black transition">返回圍場中心</button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 遊戲資料與狀態設定（依 2025 Formula 1 官方車隊與車手積分榜）
+        // ==========================================
+        const TEAMS = [
+            {
+                id: 'mclaren', name: 'McLaren Formula 1', color: 0xf97316, hex: '#f97316', accent: 0x0ea5e9, pts: 833, baseMaxKmh: 336, aiSpeed: 0.00072, desc: '2025 冠軍 • 833 PTS',
+                drivers: [
+                    { code: 'NOR', name: 'Lando Norris', num: 4, pts: 423 },
+                    { code: 'PIA', name: 'Oscar Piastri', num: 81, pts: 410 }
+                ]
+            },
+            {
+                id: 'mercedes', name: 'Mercedes-AMG', color: 0x94a3b8, hex: '#94a3b8', accent: 0x14b8a6, pts: 469, baseMaxKmh: 329, aiSpeed: 0.000685, desc: '第 2 名 • 469 PTS',
+                drivers: [
+                    { code: 'RUS', name: 'George Russell', num: 63, pts: 319 },
+                    { code: 'ANT', name: 'Kimi Antonelli', num: 12, pts: 150 }
+                ]
+            },
+            {
+                id: 'redbull', name: 'Red Bull Racing', color: 0x1e3a8a, hex: '#1e3a8a', accent: 0xef4444, pts: 451, baseMaxKmh: 328, aiSpeed: 0.00068, desc: '第 3 名 • 451 PTS',
+                drivers: [
+                    { code: 'VER', name: 'Max Verstappen', num: 1, pts: 421 },
+                    { code: 'TSU', name: 'Yuki Tsunoda', num: 22, pts: 33 }
+                ]
+            },
+            {
+                id: 'ferrari', name: 'Scuderia Ferrari', color: 0xdc2626, hex: '#dc2626', accent: 0xfacc15, pts: 398, baseMaxKmh: 327, aiSpeed: 0.00067, desc: '第 4 名 • 398 PTS',
+                drivers: [
+                    { code: 'LEC', name: 'Charles Leclerc', num: 16, pts: 242 },
+                    { code: 'HAM', name: 'Lewis Hamilton', num: 44, pts: 156 }
+                ]
+            },
+            {
+                id: 'williams', name: 'Williams Racing', color: 0x2563eb, hex: '#2563eb', accent: 0x38bdf8, pts: 137, baseMaxKmh: 322, aiSpeed: 0.00064, desc: '第 5 名 • 137 PTS',
+                drivers: [
+                    { code: 'ALB', name: 'Alexander Albon', num: 23, pts: 73 },
+                    { code: 'SAI', name: 'Carlos Sainz', num: 55, pts: 64 }
+                ]
+            },
+            {
+                id: 'racingbulls', name: 'Racing Bulls', color: 0x1d4ed8, hex: '#1d4ed8', accent: 0xf8fafc, pts: 92, baseMaxKmh: 320, aiSpeed: 0.000625, desc: '第 6 名 • 92 PTS',
+                drivers: [
+                    { code: 'HAD', name: 'Isack Hadjar', num: 6, pts: 51 },
+                    { code: 'LAW', name: 'Liam Lawson', num: 30, pts: 38 }
+                ]
+            },
+            {
+                id: 'aston', name: 'Aston Martin', color: 0x065f46, hex: '#065f46', accent: 0x84cc16, pts: 89, baseMaxKmh: 319, aiSpeed: 0.00062, desc: '第 7 名 • 89 PTS',
+                drivers: [
+                    { code: 'ALO', name: 'Fernando Alonso', num: 14, pts: 56 },
+                    { code: 'STR', name: 'Lance Stroll', num: 18, pts: 33 }
+                ]
+            },
+            {
+                id: 'haas', name: 'Haas F1 Team', color: 0xe2e8f0, hex: '#e2e8f0', accent: 0xdc2626, pts: 79, baseMaxKmh: 318, aiSpeed: 0.00061, desc: '第 8 名 • 79 PTS',
+                drivers: [
+                    { code: 'BEA', name: 'Oliver Bearman', num: 87, pts: 41 },
+                    { code: 'OCO', name: 'Esteban Ocon', num: 31, pts: 38 }
+                ]
+            },
+            {
+                id: 'sauber', name: 'Kick Sauber', color: 0x22c55e, hex: '#22c55e', accent: 0x18181b, pts: 70, baseMaxKmh: 317, aiSpeed: 0.00060, desc: '第 9 名 • 70 PTS',
+                drivers: [
+                    { code: 'HUL', name: 'Nico Hulkenberg', num: 27, pts: 51 },
+                    { code: 'BOR', name: 'Gabriel Bortoleto', num: 5, pts: 19 }
+                ]
+            },
+            {
+                id: 'alpine', name: 'Alpine F1 Team', color: 0x0284c7, hex: '#0284c7', accent: 0xec4899, pts: 22, baseMaxKmh: 314, aiSpeed: 0.000585, desc: '第 10 名 • 22 PTS',
+                drivers: [
+                    { code: 'GAS', name: 'Pierre Gasly', num: 10, pts: 22 },
+                    { code: 'COL', name: 'Franco Colapinto', num: 43, pts: 0 }
+                ]
+            }
+        ];
+
+        // 展平建立 20 位車手總表
+        const ALL_DRIVERS = [];
+        TEAMS.forEach(t => {
+            t.drivers.forEach(d => {
+                ALL_DRIVERS.push({ ...d, team: t });
+            });
+        });
+
+        const TRACKS = [
+            {
+                id: 'albert_park',
+                name: '澳洲大獎賽 (Albert Park)',
+                short: 'ALBERT PARK',
+                laps: 2,
+                width: 24,
+                scale: 3.2,
+                points: [
+                    [0, -140], [10, -240], [35, -310], [85, -320], [130, -280],
+                    [165, -210], [180, -120], [160, -20], [135, 65], [140, 150],
+                    [110, 230], [45, 285], [-40, 290], [-115, 240], [-155, 160],
+                    [-145, 70], [-115, -10], [-125, -90], [-85, -145], [-30, -125]
+                ]
+            },
+            {
+                id: 'suzuka',
+                name: '日本大獎賽 (Suzuka)',
+                short: 'SUZUKA',
+                laps: 2,
+                width: 22,
+                scale: 1.4,
+                points: [
+                    [0, -180], [90, -170], [140, -120], [110, -60], [150, 0],
+                    [120, 70], [160, 140], [90, 195], [-10, 175], [-90, 210],
+                    [-175, 150], [-160, 50], [-110, -20], [-165, -90], [-105, -165]
+                ]
+            },
+            {
+                id: 'monza',
+                name: '義大利大獎賽 (Monza)',
+                short: 'MONZA',
+                laps: 2,
+                width: 24,
+                scale: 1.4,
+                points: [
+                    [0, -240], [25, -240], [45, -180], [45, -40], [110, 30],
+                    [120, 130], [80, 220], [0, 240], [-80, 210], [-95, 110],
+                    [-65, 20], [-45, -90], [-55, -190], [-30, -235]
+                ]
+            }
+        ];
+
+        const POINTS_TABLE = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+
+        const ERS_MODES = [
+            { label: '回收', speedMult: 0.92, drainRate: -14, color: 'text-sky-400 border-sky-500/40 bg-sky-500/20' },
+            { label: '正常', speedMult: 1.00, drainRate: 0, color: 'text-emerald-400 border-emerald-500/40 bg-emerald-500/20' },
+            { label: '排位', speedMult: 1.05, drainRate: 12, color: 'text-amber-400 border-amber-500/40 bg-amber-500/20' },
+            { label: '超車', speedMult: 1.12, drainRate: 24, color: 'text-red-400 border-red-500/40 bg-red-500/20' }
+        ];
+
+        let currentScreen = 'screen-menu';
+        let gameMode = 'career';
+        let selectedTeam = TEAMS[0];
+        let currentTrackIdx = 0;
+        let sessionType = 'race';
+        let qualifyingGridPos = 1;
+        let ersModeIndex = 1;
+        let inPitStop = false;
+        let pitTimer = 0;
+        let offTrackCount = 0;
+        let wasOffTrack = false;
+        let totalPenaltySec = 0;
+
+        let replacedDriverCode = TEAMS[0].drivers[0].code;
+        let assistEnabled = false;
+        let career = {
+            money: 1200000,
+            points: 0,
+            upgrades: { engine: 1, aero: 1, ers: 1 }
+        };
+
+        let roadGroup = null;
+        let playerCarMesh = null;
+        let aiCars = [];
+        let raceActive = false;
+        let raceFinished = false;
+        let lightsOut = false;
+        let raceTime = 0;
+        let currentLapStart = 0;
+        let bestLapTime = null;
+        let currentSector = 0;
+        let sectorStartTime = 0;
+        let sectorTimes = [null, null, null];
+        let bestSectorTimes = [null, null, null];
+        let trackCurve = null;
+        let trackLength = 1000;
+        let trackSamples = [];
+        const BASE_TRACK_LEN = 1850;
+
+        let player = {
+            t: 0.0,
+            x: 0,
+            z: 0,
+            heading: 0,
+            speed: 0,
+            offset: 0,
+            steerInput: 0,
+            throttle: 0,
+            brake: 0,
+            ers: 100,
+            lap: 1,
+            totalProgress: 0
+        };
+
+        const keys = { w: false, s: false, a: false, d: false, boost: false };
+
+        // ==========================================
+        // 2. Three.js 場景初始化
+        // ==========================================
+        const container = document.getElementById('game-canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x09090b);
+        scene.fog = new THREE.FogExp2(0x18181b, 0.00055);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.5, 5000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        container.appendChild(renderer.domElement);
+
+        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x27272a, 0.9);
+        scene.add(hemiLight);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+        dirLight.position.set(180, 320, 140);
+        dirLight.castShadow = true;
+        scene.add(dirLight);
+
+        const groundGeo = new THREE.PlaneGeometry(7000, 7000);
+        const groundMat = new THREE.MeshStandardMaterial({ color: 0x1a3a22, roughness: 0.95 });
+        const ground = new THREE.Mesh(groundGeo, groundMat);
+        ground.rotation.x = -Math.PI / 2;
+        ground.position.y = -0.15;
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        // 共享材質與幾何體（避免 ReferenceError）
+        const gravelMat = new THREE.MeshStandardMaterial({ color: 0xc2b280, roughness: 1.0 });
+        const standBaseMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
+        const standRoofMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4, metalness: 0.3 });
+        const standGlassMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.1, metalness: 0.8, transparent: true, opacity: 0.65 });
+        const barrierBlueMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.5 });
+        const barrierWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+        const fenceMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.4, side: THREE.DoubleSide });
+        const crowdColors = [0xef4444, 0x3b82f6, 0xfacc15, 0x22c55e, 0xf97316, 0xe2e8f0];
+        const trunkGeo = new THREE.CylinderGeometry(0.6, 0.9, 5, 6);
+        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4033 });
+        const leafGeo = new THREE.ConeGeometry(4.2, 10, 7);
+        const leafMat = new THREE.MeshStandardMaterial({ color: 0x166534 });
+
+        // ==========================================
+        // 3. UI、賽道與 F1 賽車建立函式
+        // ==========================================
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            if (!box) return;
+            box.textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+        }
+
+        function showScreen(id) {
+            ['screen-menu', 'screen-teams', 'screen-hub', 'screen-race', 'screen-result'].forEach(s => {
+                const el = document.getElementById(s);
+                if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+            });
+            const target = document.getElementById(id);
+            if (target) {
+                target.classList.remove('hidden');
+                if (id !== 'screen-race') target.classList.add('flex');
+            }
+            currentScreen = id;
+            const inRace = (id === 'screen-race');
+            if (roadGroup) roadGroup.visible = inRace;
+            if (ground) ground.visible = inRace;
+            scene.background = new THREE.Color(inRace ? 0x60a5fa : 0x09090b);
+            scene.fog = new THREE.FogExp2(inRace ? 0x93c5fd : 0x18181b, inRace ? 0.00045 : 0.00055);
+        }
+
+        function toggleHelp(show) {
+            const m = document.getElementById('modal-help');
+            if (!m) return;
+            m.classList.toggle('hidden', !show);
+            m.classList.toggle('flex', show);
+        }
+
+        function copyFullCode() {
+            const htmlCode = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(htmlCode).then(() => {
+                    showToast('✅ 已複製完整程式碼到剪貼簿！');
+                }).catch(() => fallbackCopy(htmlCode));
+            } else {
+                fallbackCopy(htmlCode);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); showToast('✅ 已複製完整程式碼！'); }
+            catch (e) { showToast('⚠️ 複製失敗，請手動選取'); }
+            document.body.removeChild(ta);
+        }
+
+        function openTeamSelect(mode) {
+            gameMode = mode;
+            const grid = document.getElementById('team-grid');
+            grid.innerHTML = '';
+            TEAMS.forEach(t => {
+                const card = document.createElement('div');
+                card.className = 'glass-panel p-5 rounded-2xl text-left border-l-4 flex flex-col justify-between gap-3';
+                card.style.borderLeftColor = t.hex;
+                const d0 = t.drivers[0], d1 = t.drivers[1];
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-black text-lg">${t.name}</span>
+                            <span class="text-xs font-mono px-2 py-0.5 rounded bg-black/50" style="color:${t.hex}">${t.baseMaxKmh} km/h</span>
+                        </div>
+                        <div class="text-xs text-zinc-400 mb-3">${t.desc}</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button data-code="${d0.code}" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #${d0.num}</div>
+                            <div class="text-xs font-black truncate">${d0.name}</div>
+                            <div class="text-[10px] text-zinc-400">${d0.pts} PTS</div>
+                        </button>
+                        <button data-code="${d1.code}" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #${d1.num}</div>
+                            <div class="text-xs font-black truncate">${d1.name}</div>
+                            <div class="text-[10px] text-zinc-400">${d1.pts} PTS</div>
+                        </button>
+                    </div>
+                `;
+                card.querySelectorAll('button[data-code]').forEach(btn => {
+                    btn.onclick = () => {
+                        selectedTeam = t;
+                        replacedDriverCode = btn.getAttribute('data-code');
+                        const replaced = t.drivers.find(d => d.code === replacedDriverCode);
+                        const teammate = t.drivers.find(d => d.code !== replacedDriverCode);
+                        if (playerCarMesh) scene.remove(playerCarMesh);
+                        playerCarMesh = createF1Car(t.color, t.accent);
+                        scene.add(playerCarMesh);
+                        showToast(`已加入 ${t.name} 替代 ${replaced.name}（隊友：${teammate.name}）`);
+                        if (gameMode === 'career') { refreshHub(); showScreen('screen-hub'); }
+                        else { startRace(false); }
+                    };
+                });
+                grid.appendChild(card);
+            });
+            showScreen('screen-teams');
+        }
+
+        function refreshHub() {
+            const badge = document.getElementById('hub-team-badge');
+            badge.textContent = selectedTeam.name.toUpperCase();
+            badge.style.backgroundColor = selectedTeam.hex;
+            document.getElementById('hub-money').textContent = '$' + career.money.toLocaleString();
+            document.getElementById('hub-points').textContent = career.points + ' PTS';
+            document.getElementById('hub-track-name').textContent = TRACKS[currentTrackIdx].name;
+            document.getElementById('hub-track-select').value = String(currentTrackIdx);
+            document.getElementById('upg-engine-lvl').textContent = 'Lv. ' + career.upgrades.engine;
+            document.getElementById('upg-aero-lvl').textContent = 'Lv. ' + career.upgrades.aero;
+            document.getElementById('upg-ers-lvl').textContent = 'Lv. ' + career.upgrades.ers;
+        }
+
+        function selectTrack(idx) {
+            currentTrackIdx = parseInt(idx, 10) || 0;
+            refreshHub();
+        }
+
+        function upgradePart(part) {
+            if (career.money < 500000) { showToast('資金不足！需要 $500,000'); return; }
+            career.money -= 500000;
+            career.upgrades[part]++;
+            refreshHub();
+            showToast(`✅ ${part.toUpperCase()} 升級至 Lv.${career.upgrades[part]}`);
+        }
+
+        function toggleAssist() {
+            assistEnabled = !assistEnabled;
+            const btn = document.getElementById('btn-assist-toggle');
+            if (btn) {
+                btn.textContent = `駕駛輔助: ${assistEnabled ? 'ON' : 'OFF'}`;
+                btn.className = assistEnabled
+                    ? 'w-fit px-3 py-1 rounded-lg bg-emerald-600/80 hover:bg-emerald-500/80 border border-emerald-400/50 text-xs font-bold transition'
+                    : 'w-fit px-3 py-1 rounded-lg bg-zinc-700/80 hover:bg-zinc-600/80 border border-white/15 text-xs font-bold transition';
+            }
+        }
+
+        function cycleErsMode() {
+            ersModeIndex = (ersModeIndex + 1) % ERS_MODES.length;
+            const m = ERS_MODES[ersModeIndex];
+            const btn = document.getElementById('btn-ers-mode');
+            if (btn) {
+                btn.textContent = `MODE: ${m.label} [E]`;
+                btn.className = `px-2.5 py-1 rounded-lg border text-[11px] font-black transition active:scale-95 ${m.color}`;
+            }
+        }
+
+        function triggerPitStop() {
+            if (!raceActive || inPitStop) return;
+            inPitStop = true;
+            pitTimer = 2.5;
+            const el = document.getElementById('pit-overlay');
+            if (el) el.classList.remove('hidden');
+            showToast('🔧 進站換胎與充電中...');
+        }
+
+        function recordSector(idx, dur) {
+            sectorTimes[idx] = dur;
+            const el = document.getElementById('hud-s' + (idx + 1));
+            if (!el) return;
+            el.textContent = dur.toFixed(1);
+            if (bestSectorTimes[idx] === null || dur < bestSectorTimes[idx]) {
+                bestSectorTimes[idx] = dur;
+                el.className = 'font-bold text-purple-400';
+            } else {
+                el.className = 'font-bold text-emerald-400';
+            }
+        }
+
+        function createF1Car(primaryColor, accentColor) {
+            const g = new THREE.Group();
+            const bodyMat = new THREE.MeshStandardMaterial({ color: primaryColor, metalness: 0.55, roughness: 0.25 });
+            const accMat = new THREE.MeshStandardMaterial({ color: accentColor, metalness: 0.4, roughness: 0.35 });
+            const darkMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.7 });
+
+            const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.55, 4.4), bodyMat);
+            chassis.position.set(0, 0.55, 0);
+            chassis.castShadow = true;
+            g.add(chassis);
+
+            const nose = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.35, 1.8), accMat);
+            nose.position.set(0, 0.42, -2.5);
+            g.add(nose);
+
+            const fWing = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.1, 0.75), darkMat);
+            fWing.position.set(0, 0.25, -3.15);
+            g.add(fWing);
+
+            const rWing = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 0.65), accMat);
+            rWing.position.set(0, 1.25, 2.0);
+            g.add(rWing);
+
+            const cockpit = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.42, 1.2), darkMat);
+            cockpit.position.set(0, 0.92, -0.2);
+            g.add(cockpit);
+
+            const wheelGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.44, 14);
+            wheelGeo.rotateZ(Math.PI / 2);
+            [[-1.12, 0.46, -1.75], [1.12, 0.46, -1.75], [-1.15, 0.46, 1.65], [1.15, 0.46, 1.65]].forEach(p => {
+                const w = new THREE.Mesh(wheelGeo, darkMat);
+                w.position.set(p[0], p[1], p[2]);
+                g.add(w);
+            });
+            return g;
+        }
+
+        function buildTrack(idx) {
+            if (roadGroup) scene.remove(roadGroup);
+            roadGroup = new THREE.Group();
+
+            const td = TRACKS[idx];
+            const scale = td.scale || 1.4;
+            const pts = td.points.map(p => new THREE.Vector3(p[0] * scale, 0, p[1] * scale));
+            trackCurve = new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.5);
+            trackLength = trackCurve.getLength();
+
+            const segs = 360;
+            const halfW = td.width * 0.5;
+            trackSamples = [];
+            for (let i = 0; i < segs; i++) {
+                const t = i / segs;
+                trackSamples.push({ t, p: trackCurve.getPointAt(t) });
+            }
+
+            // 小地圖投影
+            let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+            trackSamples.forEach(s => {
+                minX = Math.min(minX, s.p.x); maxX = Math.max(maxX, s.p.x);
+                minZ = Math.min(minZ, s.p.z); maxZ = Math.max(maxZ, s.p.z);
+            });
+            const cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
+            const span = Math.max(maxX - minX, maxZ - minZ, 1);
+            const mapScale = 190 / span;
+            window._mapProj = { cx, cz, scale: mapScale };
+            let d = '';
+            trackSamples.forEach((s, i) => {
+                const mx = ((s.p.x - cx) * mapScale).toFixed(1);
+                const my = ((s.p.z - cz) * mapScale).toFixed(1);
+                d += (i === 0 ? `M ${mx} ${my}` : ` L ${mx} ${my}`);
+            });
+            const mp = document.getElementById('minimap-path');
+            if (mp) mp.setAttribute('d', d + ' Z');
+            const mn = document.getElementById('minimap-name');
+            if (mn) mn.textContent = td.short;
+
+            const isClearOfTrack = (pos, minDist) => {
+                for (let i = 0; i < trackSamples.length; i += 2) {
+                    if (pos.distanceTo(trackSamples[i].p) < minDist) return false;
+                }
+                return true;
+            };
+
+            // 建立柏油路面、砂石緩衝區與紅白路緣石（合併幾何體）
+            const roadPos = [], gravelPos = [], kerbRedPos = [], kerbWhitePos = [];
+            const pushQuad = (arr, a, b, c, dPt, y) => {
+                arr.push(a.x, y, a.z, b.x, y, b.z, c.x, y, c.z);
+                arr.push(b.x, y, b.z, dPt.x, y, dPt.z, c.x, y, c.z);
+            };
+
+            for (let i = 0; i < segs; i++) {
+                const t0 = i / segs, t1 = (i + 1) / segs;
+                const p0 = trackCurve.getPointAt(t0), p1 = trackCurve.getPointAt(t1);
+                const tan0 = trackCurve.getTangentAt(t0).normalize(), tan1 = trackCurve.getTangentAt(t1).normalize();
+                const r0 = new THREE.Vector3(-tan0.z, 0, tan0.x).normalize();
+                const r1 = new THREE.Vector3(-tan1.z, 0, tan1.x).normalize();
+
+                const l0 = p0.clone().addScaledVector(r0, -halfW), rr0 = p0.clone().addScaledVector(r0, halfW);
+                const l1 = p1.clone().addScaledVector(r1, -halfW), rr1 = p1.clone().addScaledVector(r1, halfW);
+                pushQuad(roadPos, l0, rr0, l1, rr1, 0.02);
+
+                const gOut0 = p0.clone().addScaledVector(r0, halfW + 9.2), gOut1 = p1.clone().addScaledVector(r1, halfW + 9.2);
+                const gIn0 = p0.clone().addScaledVector(r0, -(halfW + 9.2)), gIn1 = p1.clone().addScaledVector(r1, -(halfW + 9.2));
+                pushQuad(gravelPos, rr0, gOut0, rr1, gOut1, 0.005);
+                if (!(t0 < 0.09 || t0 > 0.91)) {
+                    pushQuad(gravelPos, gIn0, l0, gIn1, l1, 0.005);
+                }
+
+                const targetKerb = (i % 2 === 0) ? kerbRedPos : kerbWhitePos;
+                pushQuad(targetKerb, l0.clone().addScaledVector(r0, -1.6), l0, l1.clone().addScaledVector(r1, -1.6), l1, 0.05);
+                pushQuad(targetKerb, rr0, rr0.clone().addScaledVector(r0, 1.6), rr1, rr1.clone().addScaledVector(r1, 1.6), 0.05);
+            }
+
+            const makeMesh = (posArr, mat) => {
+                const geo = new THREE.BufferGeometry();
+                geo.setAttribute('position', new THREE.Float32BufferAttribute(posArr, 3));
+                geo.computeVertexNormals();
+                return new THREE.Mesh(geo, mat);
+            };
+            roadGroup.add(makeMesh(roadPos, new THREE.MeshStandardMaterial({ color: 0x262626, roughness: 0.9 })));
+            roadGroup.add(makeMesh(gravelPos, gravelMat));
+            roadGroup.add(makeMesh(kerbRedPos, new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 })));
+            roadGroup.add(makeMesh(kerbWhitePos, new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 })));
+
+            // 沿著整個賽道連續生成護欄 + 防拋網（每 1 段皆連接成完整圍欄）
+            const barrierBluePos = [], barrierWhitePos = [], fencePos = [];
+            const pushWallQuad = (arr, p0, p1, y0, y1) => {
+                arr.push(p0.x, y0, p0.z, p1.x, y0, p1.z, p0.x, y1, p0.z);
+                arr.push(p1.x, y0, p1.z, p1.x, y1, p1.z, p0.x, y1, p0.z);
+            };
+            const barrierWallMatBlue = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.5, side: THREE.DoubleSide });
+            const barrierWallMatWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5, side: THREE.DoubleSide });
+
+            for (let i = 0; i < segs; i++) {
+                const t0 = i / segs, t1 = (i + 1) / segs;
+                const p0 = trackCurve.getPointAt(t0), p1 = trackCurve.getPointAt(t1);
+                const tan0 = trackCurve.getTangentAt(t0).normalize(), tan1 = trackCurve.getTangentAt(t1).normalize();
+                const r0 = new THREE.Vector3(-tan0.z, 0, tan0.x).normalize();
+                const r1 = new THREE.Vector3(-tan1.z, 0, tan1.x).normalize();
+
+                [1, -1].forEach(side => {
+                    // 整個賽道 360 度內外兩側皆連續設置護欄與防拋網（含主直道看台前）
+                    const bp0 = p0.clone().addScaledVector(r0, side * (halfW + 9.2));
+                    const bp1 = p1.clone().addScaledVector(r1, side * (halfW + 9.2));
+                    const targetBarrier = (Math.floor(i / 2) % 2 === 0) ? barrierBluePos : barrierWhitePos;
+                    pushWallQuad(targetBarrier, bp0, bp1, 0, 1.85);
+                    pushWallQuad(fencePos, bp0, bp1, 1.85, 4.5);
+                });
+            }
+            roadGroup.add(makeMesh(barrierBluePos, barrierWallMatBlue));
+            roadGroup.add(makeMesh(barrierWhitePos, barrierWallMatWhite));
+            roadGroup.add(makeMesh(fencePos, fenceMat));
+
+            // 沿線護欄後方密集配置面向賽道的觀眾看台
+            for (let i = 0; i < segs; i += 8) {
+                const t = i / segs;
+                const p = trackCurve.getPointAt(t);
+                const tan = trackCurve.getTangentAt(t).normalize();
+                const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+
+                [1, -1].forEach(side => {
+                    if (side === -1 && (t < 0.09 || t > 0.91)) return;
+                    const sPos = p.clone().addScaledVector(right, side * (halfW + 23));
+                    if (isClearOfTrack(sPos, halfW + 14)) {
+                        const stand = new THREE.Group();
+                        const base = new THREE.Mesh(new THREE.BoxGeometry(12, 9, 22), standBaseMat);
+                        base.position.y = 4.5;
+                        stand.add(base);
+                        const vip = new THREE.Mesh(new THREE.BoxGeometry(12.2, 3.2, 22), standGlassMat);
+                        vip.position.y = 10.6;
+                        stand.add(vip);
+                        const roof = new THREE.Mesh(new THREE.BoxGeometry(14, 0.8, 23), standRoofMat);
+                        roof.position.y = 12.6;
+                        stand.add(roof);
+                        stand.position.set(sPos.x, 0, sPos.z);
+                        stand.lookAt(stand.position.clone().add(tan));
+                        if (side === -1) stand.rotateY(Math.PI);
+                        roadGroup.add(stand);
+                    }
+                });
+            }
+
+            // 起終點拱門與主直道大型看台
+            const startP = trackCurve.getPointAt(0);
+            const startTan = trackCurve.getTangentAt(0).normalize();
+            const startRight = new THREE.Vector3(-startTan.z, 0, startTan.x).normalize();
+            const arch = new THREE.Group();
+            arch.position.copy(startP);
+            arch.lookAt(startP.clone().add(startTan));
+            const startLine = new THREE.Mesh(new THREE.PlaneGeometry(td.width, 2.6), barrierWhiteMat);
+            startLine.rotation.x = -Math.PI / 2;
+            startLine.position.y = 0.04;
+            arch.add(startLine);
+
+            // 主直道大型階梯看台（靠近賽道一側）
+            const mainStand = new THREE.Group();
+            // 內側加長維修區（離賽道較遠 + 前後斜向進出連接通道）
+            const pitLaneMat = new THREE.MeshStandardMaterial({ color: 0x3f3f46, roughness: 0.9 });
+            const pitLane = new THREE.Mesh(new THREE.BoxGeometry(10, 0.06, 200), pitLaneMat);
+            pitLane.position.set(-(halfW + 26), 0.02, 0);
+            arch.add(pitLane);
+
+            // 維修區入口連接道 (Pit Entry) 與出口連接道 (Pit Exit)
+            const pitEntry = new THREE.Mesh(new THREE.BoxGeometry(10, 0.06, 48), pitLaneMat);
+            pitEntry.position.set(-(halfW + 13), 0.02, -118);
+            pitEntry.rotation.y = -0.52;
+            arch.add(pitEntry);
+
+            const pitExit = new THREE.Mesh(new THREE.BoxGeometry(10, 0.06, 48), pitLaneMat);
+            pitExit.position.set(-(halfW + 13), 0.02, 118);
+            pitExit.rotation.y = 0.52;
+            arch.add(pitExit);
+
+            const pitGarage = new THREE.Mesh(new THREE.BoxGeometry(12, 7.5, 165), standBaseMat);
+            pitGarage.position.set(-(halfW + 37), 3.75, 0);
+            arch.add(pitGarage);
+
+            // 樹木（確保遠離賽道）
+            for (let i = 0; i < 65; i++) {
+                const ang = (i / 65) * Math.PI * 2;
+                const dist = 160 + (i % 7) * 90;
+                const tp = new THREE.Vector3(cx + Math.cos(ang) * dist, 0, cz + Math.sin(ang) * dist);
+                if (isClearOfTrack(tp, halfW + 28)) {
+                    const tree = new THREE.Group();
+                    const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+                    trunk.position.y = 2.5;
+                    const leaf = new THREE.Mesh(leafGeo, leafMat);
+                    leaf.position.y = 9;
+                    tree.add(trunk, leaf);
+                    tree.position.copy(tp);
+                    roadGroup.add(tree);
+                }
+            }
+
+            roadGroup.add(arch);
+            scene.add(roadGroup);
+        }
+
+        function findNearestTrackT(x, z) {
+            let bestT = 0, bestD2 = Infinity;
+            for (let i = 0; i < trackSamples.length; i++) {
+                const p = trackSamples[i].p;
+                const dx = x - p.x, dz = z - p.z;
+                const d2 = dx * dx + dz * dz;
+                if (d2 < bestD2) { bestD2 = d2; bestT = trackSamples[i].t; }
+            }
+            return bestT;
+        }
+
+        // ==========================================
+        // 4. 比賽啟動、排位賽、起跑燈號與物理迴圈
+        // ==========================================
+        function startQualifying() {
+            sessionType = 'qualifying';
+            startRaceInternal();
+        }
+
+        function startRace(fromQualifying = false) {
+            sessionType = 'race';
+            if (!fromQualifying) qualifyingGridPos = 1;
+            startRaceInternal();
+        }
+
+        function startRaceInternal() {
+            buildTrack(currentTrackIdx);
+            if (playerCarMesh) scene.remove(playerCarMesh);
+            playerCarMesh = createF1Car(selectedTeam.color, selectedTeam.accent);
+            scene.add(playerCarMesh);
+
+            aiCars.forEach(c => scene.remove(c.mesh));
+            aiCars = [];
+            const aiDrivers = ALL_DRIVERS.filter(d => d.code !== replacedDriverCode);
+            const aiDotsG = document.getElementById('minimap-ai-dots');
+            aiDotsG.innerHTML = '';
+
+            if (sessionType === 'race') {
+                // 20 台賽車依排位賽結果或車手積分順序發車（1 玩家 + 19 AI 含隊友）
+                aiDrivers.forEach((drv, idx) => {
+                    const t = drv.team;
+                    const mesh = createF1Car(t.color, t.accent);
+                    scene.add(mesh);
+                    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    dot.setAttribute('r', '4');
+                    dot.setAttribute('fill', t.hex);
+                    aiDotsG.appendChild(dot);
+
+                    const gridSlot = (idx < qualifyingGridPos - 1) ? idx + 1 : idx + 2;
+                    const startT = Math.max(0.002, (20 - gridSlot) * 0.0026);
+                    const driverSkillBonus = (drv.pts / 423) * 0.000045;
+
+                    aiCars.push({
+                        mesh, dot,
+                        name: drv.name,
+                        t: startT,
+                        offset: (gridSlot % 2 === 0 ? -0.35 : 0.35),
+                        baseSpeed: t.aiSpeed + driverSkillBonus,
+                        totalProgress: startT
+                    });
+                });
+            }
+
+            const playerStartT = (sessionType === 'race') ? Math.max(0.0, (20 - qualifyingGridPos) * 0.0026) : 0.0;
+            const startP = trackCurve.getPointAt(playerStartT);
+            const startTan = trackCurve.getTangentAt(playerStartT).normalize();
+            player = {
+                t: playerStartT,
+                x: startP.x,
+                z: startP.z,
+                heading: Math.atan2(startTan.x, startTan.z),
+                speed: 0,
+                offset: 0,
+                steerInput: 0,
+                throttle: 0,
+                brake: 0,
+                ers: 100,
+                lap: 1,
+                totalProgress: playerStartT
+            };
+
+            raceTime = 0;
+            currentLapStart = 0;
+            bestLapTime = null;
+            currentSector = 0;
+            sectorStartTime = 0;
+            sectorTimes = [null, null, null];
+            bestSectorTimes = [null, null, null];
+            offTrackCount = 0;
+            wasOffTrack = false;
+            totalPenaltySec = 0;
+            document.getElementById('hud-offtrack-count').textContent = '0/3';
+            document.getElementById('hud-offtrack-count').className = 'text-emerald-400';
+            document.getElementById('hud-penalty-badge').classList.add('hidden');
+
+            document.getElementById('hud-lap-curr').textContent = '00:00.0';
+            document.getElementById('hud-lap-best').textContent = '--:--.-';
+            ['hud-s1', 'hud-s2', 'hud-s3'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) { el.textContent = '--.-'; el.className = 'font-bold text-zinc-300'; }
+            });
+            raceActive = true;
+            raceFinished = false;
+            lightsOut = false;
+            inPitStop = false;
+            pitTimer = 0;
+            const pitEl = document.getElementById('pit-overlay');
+            if (pitEl) pitEl.classList.add('hidden');
+
+            showScreen('screen-race');
+            if (sessionType === 'qualifying') {
+                showToast('⏱️ 排位賽開始！跑完 1 圈爭奪桿位');
+            } else {
+                showToast(`🏁 正賽發車！起跑順位 P${qualifyingGridPos}`);
+            }
+            runStartLights();
+        }
+
+        function runStartLights() {
+            const box = document.getElementById('start-lights');
+            box.classList.remove('hidden');
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById('light-' + i).style.background = '#27272a';
+            }
+            let step = 0;
+            clearInterval(window._lightTimer);
+            window._lightTimer = setInterval(() => {
+                step++;
+                if (step <= 5) {
+                    const el = document.getElementById('light-' + step);
+                    el.style.background = '#ef4444';
+                    el.style.boxShadow = '0 0 18px #ef4444';
+                } else {
+                    clearInterval(window._lightTimer);
+                    lightsOut = true;
+                    for (let i = 1; i <= 5; i++) {
+                        const el = document.getElementById('light-' + i);
+                        el.style.background = '#22c55e';
+                        el.style.boxShadow = '0 0 18px #22c55e';
+                    }
+                    setTimeout(() => box.classList.add('hidden'), 650);
+                }
+            }, 600);
+        }
+
+        function exitToHub() {
+            raceActive = false;
+            clearInterval(window._lightTimer);
+            if (gameMode === 'career') { refreshHub(); showScreen('screen-hub'); }
+            else showScreen('screen-menu');
+        }
+
+        function finishRace() {
+            raceFinished = true;
+            raceActive = false;
+
+            if (sessionType === 'qualifying') {
+                // 依車隊速度與圈速計算 20 位車手排位賽名次 (1-20)
+                const refLap = bestLapTime || 65;
+                const playerScore = refLap - ((selectedTeam.pts / 833) * 1.5);
+                let gridPos = 1;
+                ALL_DRIVERS.filter(d => d.code !== replacedDriverCode).forEach(drv => {
+                    const aiSimLap = 58 + (1 - drv.team.pts / 833) * 10 - (drv.pts / 423) * 1.5 + (Math.random() * 2.5 - 1.2);
+                    if (aiSimLap < playerScore) gridPos++;
+                });
+                qualifyingGridPos = Math.max(1, Math.min(20, gridPos));
+
+                document.getElementById('res-subtitle').textContent = '排位賽結束 • 正賽發車順位確認';
+                document.getElementById('res-pos').textContent = 'P' + qualifyingGridPos;
+                document.getElementById('res-time').textContent = '排位成績: ' + formatTime(bestLapTime || raceTime);
+                document.getElementById('res-best-lap').textContent = `將於正賽第 ${qualifyingGridPos} 位起跑`;
+                document.getElementById('res-rewards-grid').classList.add('hidden');
+                const btn = document.getElementById('btn-result-action');
+                btn.textContent = '出發前往正賽';
+                btn.onclick = () => startRace(true);
+                showScreen('screen-result');
+                return;
+            }
+
+            const pos = calculatePosition();
+            const pts = POINTS_TABLE[pos - 1] || 0;
+            const prize = Math.max(150000, (11 - pos) * 100000);
+            if (gameMode === 'career') { career.points += pts; career.money += prize; }
+
+            document.getElementById('res-subtitle').textContent = '方格旗揮動 • 比賽結束';
+            document.getElementById('res-pos').textContent = 'P' + pos;
+            document.getElementById('res-time').textContent = '完賽時間: ' + formatTime(raceTime) + (totalPenaltySec > 0 ? ` (含罰時 +${totalPenaltySec}s)` : '');
+            document.getElementById('res-best-lap').textContent = '最快單圈: ' + (bestLapTime !== null ? formatTime(bestLapTime) : '--:--.-');
+            document.getElementById('res-rewards-grid').classList.remove('hidden');
+            document.getElementById('res-pts').textContent = '+' + pts;
+            document.getElementById('res-money').textContent = '+$' + Math.round(prize / 1000) + 'k';
+            const btn = document.getElementById('btn-result-action');
+            btn.textContent = '返回圍場中心';
+            btn.onclick = () => exitToHub();
+            showScreen('screen-result');
+        }
+
+        function calculatePosition() {
+            let pos = 1;
+            aiCars.forEach(ai => {
+                if (ai.totalProgress > player.totalProgress) pos++;
+            });
+            return pos;
+        }
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            const d = Math.floor((sec % 1) * 10);
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${d}`;
+        }
+
+        function getCurveFactor(t) {
+            const t1 = (t - 0.012 + 1) % 1;
+            const t2 = (t + 0.012) % 1;
+            const tan1 = trackCurve.getTangentAt(t1).normalize();
+            const tan2 = trackCurve.getTangentAt(t2).normalize();
+            return Math.acos(Math.max(-1, Math.min(1, tan1.dot(tan2))));
+        }
+
+        function setControlKey(e, isDown) {
+            const code = e.code || '';
+            const k = (e.key || '').toLowerCase();
+            if (code === 'KeyW' || k === 'w' || code === 'ArrowUp' || e.key === 'ArrowUp') {
+                keys.w = isDown; if (raceActive) e.preventDefault();
+            }
+            if (code === 'KeyS' || k === 's' || code === 'ArrowDown' || e.key === 'ArrowDown') {
+                keys.s = isDown; if (raceActive) e.preventDefault();
+            }
+            if (code === 'KeyA' || k === 'a' || code === 'ArrowLeft' || e.key === 'ArrowLeft') {
+                keys.a = isDown; if (raceActive) e.preventDefault();
+            }
+            if (code === 'KeyD' || k === 'd' || code === 'ArrowRight' || e.key === 'ArrowRight') {
+                keys.d = isDown; if (raceActive) e.preventDefault();
+            }
+            if (code === 'ShiftLeft' || code === 'ShiftRight' || e.key === 'Shift' || code === 'Space') {
+                keys.boost = isDown; if (raceActive) e.preventDefault();
+            }
+            if (isDown && (code === 'KeyE' || k === 'e') && raceActive && !e.repeat) {
+                cycleErsMode();
+            }
+            if (isDown && (code === 'KeyP' || k === 'p') && raceActive && !e.repeat) {
+                triggerPitStop();
+            }
+        }
+        window.addEventListener('keydown', (e) => setControlKey(e, true), { passive: false });
+        window.addEventListener('keyup', (e) => setControlKey(e, false), { passive: false });
+        window.addEventListener('blur', () => { keys.w = keys.s = keys.a = keys.d = keys.boost = false; });
+
+        function bindTouch(id, keyName) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const down = (e) => { e.preventDefault(); keys[keyName] = true; };
+            const up = (e) => { e.preventDefault(); keys[keyName] = false; };
+            el.addEventListener('touchstart', down, { passive: false });
+            el.addEventListener('touchend', up, { passive: false });
+            el.addEventListener('touchcancel', up, { passive: false });
+            el.addEventListener('mousedown', down);
+            el.addEventListener('mouseup', up);
+            el.addEventListener('mouseleave', up);
+        }
+        bindTouch('touch-left', 'a');
+        bindTouch('touch-right', 'd');
+        bindTouch('touch-gas', 'w');
+        bindTouch('touch-brake', 's');
+        bindTouch('touch-boost', 'boost');
+
+        // ==========================================
+        // 5. 主動畫迴圈
+        // ==========================================
+        let lastTime = performance.now();
+        const camTarget = new THREE.Vector3();
+        const camPosDesired = new THREE.Vector3();
+
+        function animate(now) {
+            requestAnimationFrame(animate);
+            const dt = Math.min((now - lastTime) / 1000, 0.05);
+            lastTime = now;
+
+            if (currentScreen === 'screen-menu' || currentScreen === 'screen-teams' || currentScreen === 'screen-hub') {
+                if (playerCarMesh) {
+                    const angle = now * 0.0003;
+                    playerCarMesh.position.set(1.8, 0.1, 0);
+                    playerCarMesh.rotation.y = angle;
+                    camera.position.set(Math.sin(angle * 0.4) * 8.2 - 1.2, 2.7, Math.cos(angle * 0.4) * 8.2);
+                    camera.lookAt(0.5, 0.85, 0);
+                }
+            } else if (raceActive && trackCurve && playerCarMesh) {
+                const td = TRACKS[currentTrackIdx];
+                const halfW = td.width * 0.44;
+                const lenRatio = BASE_TRACK_LEN / trackLength;
+
+                if (lightsOut) {
+                    raceTime += dt;
+
+                    // 維修區換胎與充電倒數
+                    if (inPitStop) {
+                        pitTimer -= dt;
+                        player.speed = Math.min(player.speed, 40);
+                        player.ers = Math.min(100, player.ers + 45 * dt);
+                        const ptEl = document.getElementById('pit-timer');
+                        if (ptEl) ptEl.textContent = Math.max(0, pitTimer).toFixed(1);
+                        if (pitTimer <= 0) {
+                            inPitStop = false;
+                            player.ers = 100;
+                            const pitEl = document.getElementById('pit-overlay');
+                            if (pitEl) pitEl.classList.add('hidden');
+                            showToast('維修完成！電量已補滿 100%');
+                        }
+                    }
+
+                    // ERS 電能模式與極速計算 (km/h)
+                    let activeMode = ERS_MODES[ersModeIndex];
+                    if (keys.boost && player.ers > 1) activeMode = ERS_MODES[3];
+
+                    const ersUpgradeBonus = (career.upgrades.ers - 1) * 0.03;
+                    if (!inPitStop) {
+                        if (keys.s && player.speed > 20) {
+                            // 踩煞車動能回收 (MGU-K Regen) 快速充電
+                            player.ers = Math.min(100, player.ers + 36 * dt);
+                        } else if (player.ers <= 0 && activeMode.drainRate > 0) {
+                            activeMode = ERS_MODES[1];
+                        } else {
+                            player.ers = Math.max(0, Math.min(100, player.ers - activeMode.drainRate * dt));
+                        }
+                    }
+
+                    const baseMaxKmh = (selectedTeam.baseMaxKmh || 320) + (career.upgrades.engine - 1) * 12;
+                    const maxKmh = baseMaxKmh * (activeMode.speedMult + (activeMode.drainRate > 0 ? ersUpgradeBonus : 0));
+
+                    player.throttle = keys.w ? 1 : 0;
+                    player.brake = keys.s ? 1 : 0;
+
+                    if (keys.w) {
+                        player.speed += 190 * dt;
+                    } else if (keys.s) {
+                        player.speed -= (assistEnabled ? 260 : 320) * dt;
+                    } else {
+                        player.speed *= Math.max(0, 1 - 0.12 * dt);
+                    }
+                    player.speed = Math.max(0, Math.min(maxKmh, player.speed));
+
+                    const steerTarget = (keys.a ? -1 : 0) + (keys.d ? 1 : 0);
+                    player.steerInput += (steerTarget - player.steerInput) * Math.min(1, 10 * dt);
+
+                    const prevT = player.t;
+                    let forwardDir = new THREE.Vector3();
+
+                    if (!assistEnabled) {
+                        const turnRate = (1.65 + (career.upgrades.aero - 1) * 0.18) * (player.speed > 5 ? 1 : 0);
+                        player.heading -= player.steerInput * turnRate * dt;
+
+                        const worldUnitsPerSec = player.speed * 0.36;
+                        player.x += Math.sin(player.heading) * worldUnitsPerSec * dt;
+                        player.z += Math.cos(player.heading) * worldUnitsPerSec * dt;
+
+                        player.t = findNearestTrackT(player.x, player.z);
+
+                        // 可超出賽道，但累計超出 3 次罰時 +5 秒
+                        const nearestP = trackCurve.getPointAt(player.t);
+                        const nearestTan = trackCurve.getTangentAt(player.t).normalize();
+                        const nearestRight = new THREE.Vector3(-nearestTan.z, 0, nearestTan.x).normalize();
+                        const trackLimitDist = (td.width * 0.5) + 1.65;
+                        const barrierDist = (td.width * 0.5) + 9.2;
+                        const relX = player.x - nearestP.x;
+                        const relZ = player.z - nearestP.z;
+                        const latDist = relX * nearestRight.x + relZ * nearestRight.z;
+                        const isOffTrack = Math.abs(latDist) > trackLimitDist;
+
+                        // 護欄實體碰撞：撞到護欄會減速且撞不過去（起終點內側加長的維修區出入口保留通行）
+                        const inPitOpening = (latDist < 0 && (player.t < 0.09 || player.t > 0.91));
+                        if (!inPitOpening && Math.abs(latDist) > barrierDist) {
+                            const clampedLat = Math.sign(latDist) * barrierDist;
+                            const excess = latDist - clampedLat;
+                            player.x -= nearestRight.x * excess;
+                            player.z -= nearestRight.z * excess;
+                            player.speed *= Math.max(0.25, 1 - 2.6 * dt);
+                        }
+
+                        if (isOffTrack) {
+                            // 超出賽道（砂石區/草地）明顯減速
+                            player.speed *= Math.max(0, 1 - 1.85 * dt);
+                            if (player.speed > 130) player.speed = Math.max(130, player.speed - 90 * dt);
+                            if (!wasOffTrack && !inPitStop) {
+                                offTrackCount++;
+                                wasOffTrack = true;
+                                const countEl = document.getElementById('hud-offtrack-count');
+                                if (countEl) {
+                                    countEl.textContent = `${offTrackCount % 3 === 0 ? 3 : offTrackCount % 3}/3`;
+                                    countEl.className = (offTrackCount % 3 === 2) ? 'text-amber-400' : 'text-red-400';
+                                }
+                                if (offTrackCount % 3 === 0) {
+                                    totalPenaltySec += 5;
+                                    raceTime += 5;
+                                    const penBadge = document.getElementById('hud-penalty-badge');
+                                    if (penBadge) {
+                                        penBadge.textContent = `+${totalPenaltySec}s`;
+                                        penBadge.classList.remove('hidden');
+                                    }
+                                    showToast(`🚨 超出賽道達 ${offTrackCount} 次！罰時 +5 秒`);
+                                } else {
+                                    showToast(`⚠️ 超出賽道警告 (${offTrackCount % 3}/3)`);
+                                }
+                            }
+                        } else {
+                            wasOffTrack = false;
+                        }
+
+                        forwardDir.set(Math.sin(player.heading), 0, Math.cos(player.heading));
+                    } else {
+                        const steerGrip = 1.65 + (career.upgrades.aero - 1) * 0.25;
+                        if (player.speed > 1) {
+                            player.offset += player.steerInput * steerGrip * dt;
+                            if (steerTarget === 0) player.offset *= (1 - 1.5 * dt);
+                        }
+                        player.offset = Math.max(-0.92, Math.min(0.92, player.offset));
+
+                        const tStep = (player.speed / 340) * 0.00075 * lenRatio * (dt * 60);
+                        player.t = (player.t + tStep) % 1;
+
+                        const pp = trackCurve.getPointAt(player.t);
+                        const ptan = trackCurve.getTangentAt(player.t).normalize();
+                        const pright = new THREE.Vector3(-ptan.z, 0, ptan.x).normalize();
+                        player.x = pp.x + pright.x * player.offset * halfW;
+                        player.z = pp.z + pright.z * player.offset * halfW;
+                        player.heading = Math.atan2(ptan.x, ptan.z);
+                        forwardDir.copy(ptan);
+                    }
+
+                    // 賽段與單圈計時判定
+                    if (currentSector === 0 && prevT < 1 / 3 && player.t >= 1 / 3) {
+                        recordSector(0, raceTime - sectorStartTime);
+                        sectorStartTime = raceTime;
+                        currentSector = 1;
+                    } else if (currentSector === 1 && prevT < 2 / 3 && player.t >= 2 / 3) {
+                        recordSector(1, raceTime - sectorStartTime);
+                        sectorStartTime = raceTime;
+                        currentSector = 2;
+                    }
+
+                    if (prevT > 0.85 && player.t < 0.15) {
+                        recordSector(2, raceTime - sectorStartTime);
+                        sectorStartTime = raceTime;
+                        currentSector = 0;
+
+                        const lapDuration = raceTime - currentLapStart;
+                        currentLapStart = raceTime;
+                        if (bestLapTime === null || lapDuration < bestLapTime) {
+                            bestLapTime = lapDuration;
+                            showToast('🟣 刷新最快單圈: ' + formatTime(bestLapTime));
+                        }
+                        player.lap++;
+                        const targetLaps = (sessionType === 'qualifying') ? 1 : td.laps;
+                        if (player.lap > targetLaps) finishRace();
+                    }
+                    player.totalProgress = (player.lap - 1) + player.t;
+
+                    // 更新 AI 對手
+                    aiCars.forEach(ai => {
+                        const aiCurve = getCurveFactor(ai.t);
+                        const aiCornerMult = Math.max(0.55, 1 - Math.max(0, aiCurve - 0.045) * 1.1);
+                        const aiStep = ai.baseSpeed * aiCornerMult * lenRatio * (dt * 60);
+                        ai.t = (ai.t + aiStep) % 1;
+                        ai.totalProgress += aiStep;
+                        const ap = trackCurve.getPointAt(ai.t);
+                        const atan = trackCurve.getTangentAt(ai.t).normalize();
+                        const aright = new THREE.Vector3(-atan.z, 0, atan.x).normalize();
+                        ai.mesh.position.copy(ap).addScaledVector(aright, ai.offset * halfW);
+                        ai.mesh.lookAt(ai.mesh.position.clone().add(atan));
+                        ai.mesh.rotateY(Math.PI);
+
+                        if (window._mapProj) {
+                            const { cx, cz, scale } = window._mapProj;
+                            ai.dot.setAttribute('cx', ((ap.x - cx) * scale).toFixed(1));
+                            ai.dot.setAttribute('cy', ((ap.z - cz) * scale).toFixed(1));
+                        }
+                    });
+                }
+
+                // 放置玩家賽車
+                const pDir = new THREE.Vector3(Math.sin(player.heading), 0, Math.cos(player.heading));
+                playerCarMesh.position.set(player.x, 0, player.z);
+                playerCarMesh.lookAt(player.x + pDir.x, 0, player.z + pDir.z);
+                playerCarMesh.rotateY(Math.PI);
+
+                // 平滑追焦鏡頭
+                camPosDesired.copy(playerCarMesh.position)
+                    .addScaledVector(pDir, -11.5)
+                    .add(new THREE.Vector3(0, 4.6, 0));
+                camera.position.lerp(camPosDesired, Math.min(1, 8 * dt));
+                camTarget.copy(playerCarMesh.position).addScaledVector(pDir, 12);
+                camera.lookAt(camTarget);
+
+                // 更新 HUD
+                const kmh = Math.round(player.speed);
+                const totalLaps = (sessionType === 'qualifying') ? 1 : td.laps;
+                document.getElementById('hud-speed').textContent = kmh;
+                document.getElementById('hud-gear').textContent = kmh < 2 ? 'N' : Math.min(8, Math.floor(kmh / 42) + 1);
+                document.getElementById('hud-pos').innerHTML = sessionType === 'qualifying'
+                    ? `Q<span class="text-xs text-zinc-400">1</span>`
+                    : `P${calculatePosition()}<span class="text-xs text-zinc-400">/20</span>`;
+                document.getElementById('hud-lap').innerHTML = `${Math.min(player.lap, totalLaps)}<span class="text-xs text-zinc-400">/${totalLaps}</span>`;
+                document.getElementById('hud-time').textContent = formatTime(raceTime);
+                document.getElementById('hud-lap-curr').textContent = formatTime(Math.max(0, raceTime - currentLapStart));
+                document.getElementById('hud-lap-best').textContent = bestLapTime !== null ? formatTime(bestLapTime) : '--:--.-';
+                document.getElementById('hud-thr-bar').style.height = (player.throttle * 100) + '%';
+                document.getElementById('hud-brk-bar').style.height = (player.brake * 100) + '%';
+                document.getElementById('hud-ers-bar').style.width = player.ers.toFixed(0) + '%';
+                document.getElementById('hud-ers-pct').textContent = player.ers.toFixed(0) + '%';
+
+                const rpmLeds = document.getElementById('rpm-leds').children;
+                const litCount = Math.floor((kmh % 45) / 4.5);
+                for (let i = 0; i < rpmLeds.length; i++) {
+                    if (kmh > 10 && i <= litCount) rpmLeds[i].classList.add('on');
+                    else rpmLeds[i].classList.remove('on');
+                }
+
+                if (window._mapProj) {
+                    const { cx, cz, scale } = window._mapProj;
+                    const pDot = document.getElementById('minimap-player-dot');
+                    pDot.setAttribute('cx', ((player.x - cx) * scale).toFixed(1));
+                    pDot.setAttribute('cy', ((player.z - cz) * scale).toFixed(1));
+                }
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        window.onload = function () {
+            buildTrack(0);
+            if (roadGroup) roadGroup.visible = false;
+            if (ground) ground.visible = false;
+            playerCarMesh = createF1Car(selectedTeam.color, selectedTeam.accent);
+            scene.add(playerCarMesh);
+            animate(performance.now());
+        };
+    </script>
+
+</body></html>
