@@ -86,6 +86,8 @@ document.addEventListener('click',function(event){
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Three.js r128 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Three.js GLTFLoader (支援匯入 Blender 匯出的 .glb / .gltf 模型) -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap');
         body, html {
@@ -111,6 +113,19 @@ document.addEventListener('click',function(event){
             display: block;
             width: 100%;
             height: 100%;
+        }
+        /* Screen Space Reflections (SSR) 螢幕空間反射光澤疊加層 */
+        #ssr-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+            mix-blend-mode: screen;
+            opacity: 0.24;
+            background:
+                radial-gradient(ellipse 75% 42% at var(--ssr-x, 50%) var(--ssr-y, 68%), rgba(224, 242, 254, 0.34) 0%, rgba(186, 230, 253, 0.10) 45%, transparent 75%),
+                linear-gradient(180deg, transparent 48%, rgba(255, 255, 255, 0.08) 76%, rgba(125, 211, 252, 0.14) 100%);
+            transition: opacity 0.2s ease;
         }
         .glass-panel {
             background: rgba(15, 23, 42, 0.72);
@@ -146,11 +161,13 @@ document.addEventListener('click',function(event){
             -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,0.85), transparent 70%);
         }
     </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.-right-24{right:-6rem}.bottom-4{bottom:1rem}.left-1\/2{left:50%}.left-4{left:1rem}.right-4{right:1rem}.top-1\/2{top:50%}.top-20{top:5rem}.top-36{top:9rem}.top-4{top:1rem}.top-6{top:1.5rem}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.mr-1{margin-right:0.25rem}.mt-1{margin-top:0.25rem}.mt-6{margin-top:1.5rem}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2\.5{height:0.625rem}.h-3{height:0.75rem}.h-36{height:9rem}.h-4{height:1rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-\[520px\]{height:520px}.h-full{height:100%}.w-16{width:4rem}.w-2\.5{width:0.625rem}.w-36{width:9rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-\[520px\]{width:520px}.w-fit{width:-moz-fit-content;width:fit-content}.w-full{width:100%}.w-px{width:1px}.min-w-\[290px\]{min-width:290px}.min-w-\[90px\]{min-width:90px}.max-w-5xl{max-width:64rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-300\/60{border-color:rgb(252 211 77 / 0.6)}.border-amber-400\/50{border-color:rgb(251 191 36 / 0.5)}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-emerald-400\/60{border-color:rgb(52 211 153 / 0.6)}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-red-400\/60{border-color:rgb(248 113 113 / 0.6)}.border-red-500\/50{border-color:rgb(239 68 68 / 0.5)}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-zinc-700{--tw-border-opacity:1;border-color:rgb(63 63 70 / var(--tw-border-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/85{background-color:rgb(245 158 11 / 0.85)}.bg-amber-500\/90{background-color:rgb(245 158 11 / 0.9)}.bg-amber-600\/80{background-color:rgb(217 119 6 / 0.8)}.bg-black\/30{background-color:rgb(0 0 0 / 0.3)}.bg-black\/40{background-color:rgb(0 0 0 / 0.4)}.bg-black\/60{background-color:rgb(0 0 0 / 0.6)}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-emerald-600\/85{background-color:rgb(5 150 105 / 0.85)}.bg-red-500{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-red-600\/20{background-color:rgb(220 38 38 / 0.2)}.bg-red-600\/85{background-color:rgb(220 38 38 / 0.85)}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-zinc-700\/80{background-color:rgb(63 63 70 / 0.8)}.bg-zinc-800{--tw-bg-opacity:1;background-color:rgb(39 39 42 / var(--tw-bg-opacity, 1))}.bg-zinc-800\/80{background-color:rgb(39 39 42 / 0.8)}.bg-zinc-900{--tw-bg-opacity:1;background-color:rgb(24 24 27 / var(--tw-bg-opacity, 1))}.bg-zinc-900\/80{background-color:rgb(24 24 27 / 0.8)}.bg-zinc-900\/90{background-color:rgb(24 24 27 / 0.9)}.bg-zinc-950\/90{background-color:rgb(9 9 11 / 0.9)}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-7{padding-left:1.75rem;padding-right:1.75rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.pb-2{padding-bottom:0.5rem}.pb-4{padding-bottom:1rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.font-sans{font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-none{line-height:1}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-black{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-purple-400{--tw-text-opacity:1;color:rgb(192 132 252 / var(--tw-text-opacity, 1))}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-zinc-200{--tw-text-opacity:1;color:rgb(228 228 231 / var(--tw-text-opacity, 1))}.text-zinc-300{--tw-text-opacity:1;color:rgb(212 212 216 / var(--tw-text-opacity, 1))}.text-zinc-400{--tw-text-opacity:1;color:rgb(161 161 170 / var(--tw-text-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-amber-500\/30{--tw-shadow-color:rgb(245 158 11 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-red-600\/30{--tw-shadow-color:rgb(220 38 38 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.blur-\[120px\]{--tw-blur:blur(120px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-100{transition-duration:100ms}.duration-75{transition-duration:75ms}.hover\:bg-amber-400:hover{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-500\/80:hover{background-color:rgb(245 158 11 / 0.8)}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-red-500:hover{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.hover\:bg-red-600\/80:hover{background-color:rgb(220 38 38 / 0.8)}.hover\:bg-white\/15:hover{background-color:rgb(255 255 255 / 0.15)}.hover\:bg-zinc-600\/80:hover{background-color:rgb(82 82 91 / 0.8)}.hover\:bg-zinc-700:hover{--tw-bg-opacity:1;background-color:rgb(63 63 70 / var(--tw-bg-opacity, 1))}.hover\:bg-zinc-700\/80:hover{background-color:rgb(63 63 70 / 0.8)}.hover\:bg-zinc-800\/80:hover{background-color:rgb(39 39 42 / 0.8)}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:bg-amber-400:active{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.active\:bg-emerald-500:active{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.active\:bg-red-500:active{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.active\:bg-white\/30:active{background-color:rgb(255 255 255 / 0.3)}@media (min-width: 640px){.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}}@media (min-width: 768px){.md\:col-span-2{grid-column:span 2 / span 2}.md\:h-44{height:11rem}.md\:w-44{width:11rem}.md\:min-w-\[360px\]{min-width:360px}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.md\:p-10{padding:2.5rem}.md\:p-12{padding:3rem}.md\:text-3xl{font-size:1.875rem;line-height:2.25rem}.md\:text-6xl{font-size:3.75rem;line-height:1}.md\:text-base{font-size:1rem;line-height:1.5rem}.md\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 1024px){.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}</style></head>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.-right-24{right:-6rem}.bottom-4{bottom:1rem}.left-1\/2{left:50%}.left-4{left:1rem}.right-4{right:1rem}.top-1\/2{top:50%}.top-20{top:5rem}.top-36{top:9rem}.top-4{top:1rem}.top-6{top:1.5rem}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.mr-1{margin-right:0.25rem}.mt-1{margin-top:0.25rem}.mt-6{margin-top:1.5rem}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2\.5{height:0.625rem}.h-3{height:0.75rem}.h-36{height:9rem}.h-4{height:1rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-\[520px\]{height:520px}.h-full{height:100%}.w-16{width:4rem}.w-2\.5{width:0.625rem}.w-36{width:9rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-\[520px\]{width:520px}.w-fit{width:-moz-fit-content;width:fit-content}.w-full{width:100%}.w-px{width:1px}.min-w-\[290px\]{min-width:290px}.min-w-\[90px\]{min-width:90px}.max-w-5xl{max-width:64rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-300\/60{border-color:rgb(252 211 77 / 0.6)}.border-amber-400\/50{border-color:rgb(251 191 36 / 0.5)}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-emerald-400\/60{border-color:rgb(52 211 153 / 0.6)}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-indigo-400\/40{border-color:rgb(129 140 248 / 0.4)}.border-red-400\/60{border-color:rgb(248 113 113 / 0.6)}.border-red-500\/50{border-color:rgb(239 68 68 / 0.5)}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-zinc-700{--tw-border-opacity:1;border-color:rgb(63 63 70 / var(--tw-border-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/85{background-color:rgb(245 158 11 / 0.85)}.bg-amber-500\/90{background-color:rgb(245 158 11 / 0.9)}.bg-amber-600\/80{background-color:rgb(217 119 6 / 0.8)}.bg-black\/30{background-color:rgb(0 0 0 / 0.3)}.bg-black\/40{background-color:rgb(0 0 0 / 0.4)}.bg-black\/60{background-color:rgb(0 0 0 / 0.6)}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-emerald-600\/85{background-color:rgb(5 150 105 / 0.85)}.bg-indigo-900\/80{background-color:rgb(49 46 129 / 0.8)}.bg-red-500{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-red-600\/20{background-color:rgb(220 38 38 / 0.2)}.bg-red-600\/85{background-color:rgb(220 38 38 / 0.85)}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-zinc-700\/80{background-color:rgb(63 63 70 / 0.8)}.bg-zinc-800{--tw-bg-opacity:1;background-color:rgb(39 39 42 / var(--tw-bg-opacity, 1))}.bg-zinc-800\/80{background-color:rgb(39 39 42 / 0.8)}.bg-zinc-900{--tw-bg-opacity:1;background-color:rgb(24 24 27 / var(--tw-bg-opacity, 1))}.bg-zinc-900\/80{background-color:rgb(24 24 27 / 0.8)}.bg-zinc-900\/90{background-color:rgb(24 24 27 / 0.9)}.bg-zinc-950\/90{background-color:rgb(9 9 11 / 0.9)}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-7{padding-left:1.75rem;padding-right:1.75rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.pb-2{padding-bottom:0.5rem}.pb-4{padding-bottom:1rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.font-sans{font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-none{line-height:1}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-black{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-indigo-200{--tw-text-opacity:1;color:rgb(199 210 254 / var(--tw-text-opacity, 1))}.text-purple-400{--tw-text-opacity:1;color:rgb(192 132 252 / var(--tw-text-opacity, 1))}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-zinc-200{--tw-text-opacity:1;color:rgb(228 228 231 / var(--tw-text-opacity, 1))}.text-zinc-300{--tw-text-opacity:1;color:rgb(212 212 216 / var(--tw-text-opacity, 1))}.text-zinc-400{--tw-text-opacity:1;color:rgb(161 161 170 / var(--tw-text-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-amber-500\/30{--tw-shadow-color:rgb(245 158 11 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-red-600\/30{--tw-shadow-color:rgb(220 38 38 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.blur-\[120px\]{--tw-blur:blur(120px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-100{transition-duration:100ms}.duration-75{transition-duration:75ms}.hover\:bg-amber-400:hover{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-500\/80:hover{background-color:rgb(245 158 11 / 0.8)}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-800\/80:hover{background-color:rgb(55 48 163 / 0.8)}.hover\:bg-red-500:hover{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.hover\:bg-red-600\/80:hover{background-color:rgb(220 38 38 / 0.8)}.hover\:bg-white\/15:hover{background-color:rgb(255 255 255 / 0.15)}.hover\:bg-zinc-600\/80:hover{background-color:rgb(82 82 91 / 0.8)}.hover\:bg-zinc-700:hover{--tw-bg-opacity:1;background-color:rgb(63 63 70 / var(--tw-bg-opacity, 1))}.hover\:bg-zinc-700\/80:hover{background-color:rgb(63 63 70 / 0.8)}.hover\:bg-zinc-800\/80:hover{background-color:rgb(39 39 42 / 0.8)}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:bg-amber-400:active{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.active\:bg-emerald-500:active{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.active\:bg-red-500:active{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.active\:bg-white\/30:active{background-color:rgb(255 255 255 / 0.3)}@media (min-width: 640px){.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}}@media (min-width: 768px){.md\:col-span-2{grid-column:span 2 / span 2}.md\:h-44{height:11rem}.md\:w-44{width:11rem}.md\:min-w-\[360px\]{min-width:360px}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.md\:p-10{padding:2.5rem}.md\:p-12{padding:3rem}.md\:text-3xl{font-size:1.875rem;line-height:2.25rem}.md\:text-6xl{font-size:3.75rem;line-height:1}.md\:text-base{font-size:1rem;line-height:1.5rem}.md\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 1024px){.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}</style></head>
 <body>
 
     <!-- 3D 畫布容器 -->
-    <div id="game-canvas-container"><canvas width="2296" height="1316" style="display: block; width: 1148px; height: 658px;"></canvas></div>
+    <div id="game-canvas-container"></div>
+    <!-- Screen Space Reflections (SSR) 光澤反射層 -->
+    <div id="ssr-overlay"></div>
 
     <!-- 訊息提示框 -->
     <div id="toast-box" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full bg-zinc-900/90 border border-red-500/50 text-white font-bold text-sm shadow-2xl transition-all"></div>
@@ -184,6 +201,10 @@ document.addEventListener('click',function(event){
                 <button onclick="copyFullCode()" class="px-5 py-3.5 rounded-xl bg-zinc-900/80 hover:bg-zinc-800/80 active:scale-95 transition font-semibold text-amber-400 border border-amber-500/40">
                     複製完整程式碼
                 </button>
+                <label class="cursor-pointer px-5 py-3.5 rounded-xl bg-indigo-900/80 hover:bg-indigo-800/80 active:scale-95 transition font-semibold text-indigo-200 border border-indigo-400/40 text-center">
+                    匯入 Blender (.glb)
+                    <input id="blender-file-input" type="file" accept=".glb,.gltf" class="hidden" onchange="importBlenderCar(event)">
+                </label>
             </div>
         </div>
 
@@ -207,7 +228,7 @@ document.addEventListener('click',function(event){
                 <div class="flex justify-between border-b border-white/10 pb-2"><span>進站維修</span><span class="font-bold text-amber-400">P 鍵</span></div>
                 <div class="pt-2 text-xs text-zinc-400 space-y-1">
                     <p>• <b class="text-white">賽道限制</b>：可駛出路緣石，但累計超出 3 次將罰時 +5 秒</p>
-                    <p>• <b class="text-sky-400">回收</b> 300 / <b class="text-emerald-400">正常</b> 320 / <b class="text-amber-400">排位</b> 330 / <b class="text-red-400">超車</b> 350 km/h</p>
+                    <p>• <b class="text-sky-400">回收</b> 300 / <b class="text-emerald-400">正常</b> 320 (緩慢耗電) / <b class="text-amber-400">排位</b> 330 / <b class="text-red-400">超車</b> 350 km/h</p>
                 </div>
             </div>
             <button onclick="toggleHelp(false)" class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold transition">了解了</button>
@@ -372,7 +393,7 @@ document.addEventListener('click',function(event){
         <div class="fixed top-4 right-4 glass-panel p-2.5 rounded-2xl w-36 h-36 md:w-44 md:h-44 flex flex-col">
             <div id="minimap-name" class="text-[10px] font-bold text-zinc-400 text-center uppercase tracking-wider mb-1">ALBERT PARK</div>
             <svg id="track-minimap" viewBox="-120 -120 240 240" class="w-full h-full">
-                <path id="minimap-path" d="M -3.6 -38.8 L -3.3 -40.0 L -3.0 -41.4 L -2.8 -42.8 L -2.6 -44.1 L -2.5 -45.5 L -2.4 -46.9 L -2.3 -48.2 L -2.2 -49.6 L -2.1 -51.0 L -2.0 -52.4 L -2.0 -53.7 L -1.9 -55.1 L -1.8 -56.5 L -1.8 -57.9 L -1.7 -59.2 L -1.6 -60.6 L -1.5 -62.0 L -1.4 -63.3 L -1.3 -64.7 L -1.1 -66.1 L -0.9 -67.4 L -0.7 -68.8 L -0.4 -70.1 L -0.2 -71.5 L 0.1 -72.8 L 0.4 -74.1 L 0.7 -75.5 L 1.1 -76.8 L 1.4 -78.1 L 1.8 -79.5 L 2.1 -80.8 L 2.5 -82.1 L 3.0 -83.4 L 3.5 -84.7 L 4.0 -86.0 L 4.6 -87.2 L 5.2 -88.4 L 5.9 -89.6 L 6.7 -90.7 L 7.7 -91.7 L 8.7 -92.5 L 9.9 -93.3 L 11.1 -93.9 L 12.4 -94.3 L 13.8 -94.7 L 15.1 -94.9 L 16.5 -95.0 L 17.9 -95.0 L 19.2 -94.9 L 20.6 -94.7 L 21.9 -94.4 L 23.2 -94.0 L 24.5 -93.4 L 25.7 -92.8 L 26.8 -92.0 L 27.9 -91.2 L 29.0 -90.3 L 30.0 -89.4 L 31.0 -88.4 L 31.9 -87.4 L 32.8 -86.4 L 33.7 -85.4 L 34.6 -84.3 L 35.4 -83.2 L 36.3 -82.1 L 37.0 -81.0 L 37.8 -79.9 L 38.6 -78.7 L 39.3 -77.6 L 40.0 -76.4 L 40.7 -75.2 L 41.4 -74.0 L 42.0 -72.8 L 42.6 -71.6 L 43.2 -70.3 L 43.8 -69.1 L 44.4 -67.8 L 44.9 -66.6 L 45.4 -65.3 L 45.9 -64.0 L 46.4 -62.7 L 46.8 -61.4 L 47.3 -60.1 L 47.7 -58.8 L 48.0 -57.5 L 48.4 -56.2 L 48.8 -54.9 L 49.1 -53.5 L 49.5 -52.2 L 49.8 -50.9 L 50.1 -49.5 L 50.3 -48.2 L 50.6 -46.8 L 50.8 -45.5 L 51.0 -44.1 L 51.2 -42.8 L 51.4 -41.4 L 51.5 -40.0 L 51.7 -38.7 L 51.7 -37.3 L 51.8 -35.9 L 51.8 -34.6 L 51.8 -33.2 L 51.8 -31.8 L 51.7 -30.5 L 51.6 -29.1 L 51.4 -27.7 L 51.3 -26.4 L 51.1 -25.0 L 50.8 -23.6 L 50.6 -22.3 L 50.3 -21.0 L 50.1 -19.6 L 49.8 -18.3 L 49.5 -16.9 L 49.1 -15.6 L 48.8 -14.3 L 48.5 -12.9 L 48.2 -11.6 L 47.8 -10.3 L 47.5 -8.9 L 47.1 -7.6 L 46.8 -6.3 L 46.4 -5.0 L 46.1 -3.6 L 45.8 -2.3 L 45.4 -1.0 L 45.1 0.4 L 44.7 1.7 L 44.3 3.0 L 43.9 4.3 L 43.4 5.6 L 43.0 6.9 L 42.5 8.2 L 42.1 9.5 L 41.6 10.8 L 41.1 12.1 L 40.7 13.4 L 40.3 14.7 L 39.8 16.0 L 39.4 17.3 L 39.1 18.6 L 38.7 19.9 L 38.5 21.3 L 38.2 22.6 L 38.0 24.0 L 37.9 25.3 L 37.8 26.7 L 37.8 28.1 L 37.8 29.5 L 37.9 30.8 L 38.1 32.2 L 38.2 33.5 L 38.4 34.9 L 38.6 36.3 L 38.8 37.6 L 39.0 39.0 L 39.2 40.3 L 39.4 41.7 L 39.6 43.1 L 39.7 44.4 L 39.7 45.8 L 39.8 47.2 L 39.7 48.5 L 39.6 49.9 L 39.4 51.3 L 39.1 52.6 L 38.9 54.0 L 38.6 55.3 L 38.3 56.6 L 37.9 58.0 L 37.6 59.3 L 37.2 60.6 L 36.8 61.9 L 36.3 63.2 L 35.8 64.5 L 35.3 65.8 L 34.8 67.0 L 34.2 68.3 L 33.6 69.5 L 33.0 70.7 L 32.3 71.9 L 31.6 73.1 L 30.9 74.3 L 30.1 75.4 L 29.3 76.5 L 28.5 77.6 L 27.6 78.6 L 26.7 79.7 L 25.8 80.7 L 24.8 81.7 L 23.9 82.7 L 22.9 83.6 L 21.9 84.6 L 20.9 85.5 L 19.8 86.4 L 18.7 87.2 L 17.6 88.0 L 16.5 88.8 L 15.3 89.5 L 14.1 90.2 L 12.9 90.9 L 11.7 91.5 L 10.4 92.0 L 9.2 92.5 L 7.9 93.0 L 6.6 93.4 L 5.2 93.7 L 3.9 94.0 L 2.5 94.3 L 1.2 94.5 L -0.2 94.7 L -1.5 94.8 L -2.9 94.9 L -4.3 95.0 L -5.6 95.0 L -7.0 95.0 L -8.4 94.9 L -9.8 94.8 L -11.1 94.6 L -12.5 94.4 L -13.8 94.2 L -15.2 93.9 L -16.5 93.5 L -17.8 93.1 L -19.1 92.6 L -20.3 92.1 L -21.6 91.5 L -22.8 90.9 L -24.0 90.3 L -25.2 89.6 L -26.4 88.9 L -27.6 88.1 L -28.7 87.4 L -29.8 86.6 L -30.9 85.8 L -32.0 84.9 L -33.1 84.0 L -34.1 83.1 L -35.1 82.2 L -36.1 81.3 L -37.1 80.3 L -38.1 79.3 L -39.0 78.3 L -39.9 77.3 L -40.7 76.2 L -41.6 75.2 L -42.4 74.0 L -43.2 72.9 L -43.9 71.8 L -44.7 70.6 L -45.4 69.4 L -46.0 68.2 L -46.7 67.0 L -47.3 65.8 L -47.9 64.6 L -48.4 63.3 L -48.9 62.0 L -49.4 60.7 L -49.9 59.4 L -50.3 58.1 L -50.7 56.8 L -51.0 55.5 L -51.3 54.1 L -51.5 52.8 L -51.7 51.4 L -51.8 50.1 L -51.8 48.7 L -51.8 47.3 L -51.8 45.9 L -51.7 44.6 L -51.6 43.2 L -51.4 41.8 L -51.3 40.5 L -51.1 39.1 L -50.9 37.8 L -50.6 36.4 L -50.3 35.1 L -50.1 33.7 L -49.8 32.4 L -49.5 31.1 L -49.2 29.7 L -48.9 28.4 L -48.5 27.0 L -48.2 25.7 L -47.9 24.4 L -47.5 23.1 L -47.0 21.8 L -46.5 20.5 L -46.0 19.2 L -45.4 18.0 L -44.9 16.7 L -44.3 15.5 L -43.7 14.3 L -43.1 13.0 L -42.5 11.8 L -41.9 10.5 L -41.4 9.3 L -40.9 8.0 L -40.4 6.7 L -40.0 5.4 L -39.6 4.1 L -39.3 2.8 L -39.1 1.4 L -38.9 0.0 L -38.9 -1.3 L -39.0 -2.7 L -39.2 -4.1 L -39.4 -5.4 L -39.6 -6.8 L -39.9 -8.1 L -40.2 -9.4 L -40.6 -10.8 L -40.9 -12.1 L -41.3 -13.4 L -41.6 -14.8 L -41.9 -16.1 L -42.1 -17.5 L -42.3 -18.8 L -42.4 -20.2 L -42.4 -21.6 L -42.2 -22.9 L -41.9 -24.3 L -41.5 -25.6 L -41.0 -26.9 L -40.5 -28.1 L -39.9 -29.4 L -39.3 -30.6 L -38.6 -31.8 L -37.8 -32.9 L -37.0 -34.0 L -36.2 -35.1 L -35.3 -36.2 L -34.3 -37.2 L -33.3 -38.1 L -32.2 -39.0 L -31.1 -39.7 L -29.9 -40.3 L -28.5 -40.6 L -27.2 -40.5 L -25.9 -40.2 L -24.6 -39.7 L -23.3 -39.2 L -22.1 -38.5 L -20.9 -37.9 L -19.7 -37.2 L -18.5 -36.5 L -17.3 -35.8 L -16.1 -35.2 L -14.8 -34.6 L -13.5 -34.2 L -12.1 -34.1 L -10.8 -34.0 L -9.4 -33.9 L -8.0 -34.0 L -6.7 -34.4 L -5.6 -35.2 L -4.8 -36.3 L -4.1 -37.5 Z" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"></path>
+                <path id="minimap-path" d="M 9.1 55.9 L 7.7 55.9 L 6.2 55.9 L 4.7 55.9 L 3.2 55.9 L 1.7 55.9 L 0.3 55.9 L -1.2 55.9 L -2.7 55.9 L -4.2 55.9 L -5.7 55.9 L -7.2 55.9 L -8.6 55.9 L -10.1 55.9 L -11.6 55.9 L -13.1 55.9 L -14.6 55.9 L -16.1 55.9 L -17.5 55.9 L -19.0 55.9 L -20.5 55.9 L -22.0 55.9 L -23.4 55.9 L -25.0 55.9 L -26.4 56.0 L -27.9 56.1 L -29.3 56.2 L -30.8 56.4 L -32.3 56.3 L -33.7 56.0 L -35.1 55.5 L -36.3 54.6 L -37.3 53.5 L -38.2 52.3 L -39.2 51.2 L -40.3 50.3 L -41.6 49.5 L -43.0 49.0 L -44.4 48.5 L -45.8 48.1 L -47.2 47.7 L -48.7 47.4 L -50.1 47.1 L -51.5 46.8 L -53.0 46.5 L -54.5 46.2 L -55.9 45.9 L -57.4 45.6 L -58.8 45.4 L -60.3 45.2 L -61.7 45.0 L -63.2 44.8 L -64.7 44.6 L -66.2 44.4 L -67.6 44.2 L -69.1 44.1 L -70.6 43.9 L -72.0 43.6 L -73.5 43.4 L -75.0 43.1 L -76.4 42.8 L -77.9 42.5 L -79.3 42.0 L -80.6 41.5 L -82.0 40.9 L -83.4 40.3 L -84.7 39.7 L -86.0 39.0 L -87.3 38.2 L -88.4 37.3 L -89.5 36.3 L -90.3 35.0 L -90.7 33.6 L -90.4 32.2 L -89.5 31.0 L -88.5 29.9 L -87.4 28.9 L -86.2 28.0 L -85.1 27.0 L -83.9 26.1 L -82.8 25.1 L -81.7 24.1 L -80.8 23.0 L -79.9 21.7 L -79.4 20.3 L -79.5 18.9 L -80.1 17.6 L -81.0 16.4 L -82.1 15.3 L -83.2 14.4 L -84.3 13.4 L -85.5 12.5 L -86.7 11.6 L -87.9 10.7 L -89.0 9.8 L -90.2 8.8 L -91.3 7.8 L -92.3 6.8 L -93.2 5.6 L -94.0 4.3 L -94.5 3.0 L -94.8 1.5 L -95.0 0.1 L -95.0 -1.4 L -94.9 -2.9 L -94.8 -4.4 L -94.5 -5.8 L -94.2 -7.3 L -93.9 -8.7 L -93.5 -10.2 L -93.1 -11.6 L -92.7 -13.0 L -92.2 -14.4 L -91.8 -15.8 L -91.4 -17.3 L -90.9 -18.7 L -90.5 -20.0 L -90.1 -21.5 L -89.6 -22.9 L -89.1 -24.3 L -88.7 -25.7 L -88.2 -27.1 L -87.7 -28.5 L -87.2 -29.9 L -86.6 -31.3 L -86.1 -32.7 L -85.5 -34.0 L -84.9 -35.4 L -84.3 -36.8 L -83.7 -38.1 L -83.0 -39.4 L -82.2 -40.7 L -81.4 -42.0 L -80.6 -43.1 L -79.5 -44.2 L -78.2 -44.9 L -76.8 -45.3 L -75.4 -45.4 L -73.9 -45.3 L -72.4 -45.1 L -70.9 -45.1 L -69.5 -45.3 L -68.1 -45.8 L -66.8 -46.5 L -65.6 -47.4 L -64.4 -48.3 L -63.3 -49.3 L -62.2 -50.3 L -61.1 -51.3 L -60.0 -52.3 L -58.9 -53.2 L -57.6 -54.1 L -56.4 -54.8 L -55.0 -55.4 L -53.6 -55.9 L -52.2 -56.1 L -50.7 -56.3 L -49.2 -56.4 L -47.7 -56.5 L -46.3 -56.5 L -44.8 -56.5 L -43.3 -56.4 L -41.8 -56.3 L -40.3 -56.1 L -38.9 -55.8 L -37.5 -55.4 L -36.0 -55.0 L -34.7 -54.5 L -33.3 -53.9 L -32.0 -53.2 L -30.7 -52.4 L -29.6 -51.6 L -28.5 -50.6 L -27.4 -49.5 L -26.4 -48.4 L -25.5 -47.3 L -24.6 -46.1 L -23.7 -44.9 L -22.8 -43.7 L -22.0 -42.5 L -21.2 -41.2 L -20.4 -40.0 L -19.6 -38.7 L -18.8 -37.5 L -18.0 -36.2 L -17.2 -35.0 L -16.4 -33.7 L -15.6 -32.5 L -14.8 -31.2 L -13.9 -30.0 L -13.1 -28.8 L -12.1 -27.6 L -11.2 -26.5 L -10.2 -25.4 L -9.3 -24.3 L -8.3 -23.2 L -7.3 -22.1 L -6.3 -21.0 L -5.3 -19.9 L -4.3 -18.8 L -3.2 -17.8 L -2.1 -16.8 L -1.0 -15.9 L 0.2 -15.0 L 1.4 -14.2 L 2.7 -13.4 L 4.0 -12.8 L 5.4 -12.2 L 6.8 -11.7 L 8.2 -11.3 L 9.7 -10.9 L 11.1 -10.6 L 12.6 -10.4 L 14.0 -10.2 L 15.5 -10.1 L 17.0 -10.1 L 18.5 -10.1 L 19.9 -10.3 L 21.4 -10.5 L 22.8 -11.0 L 24.1 -11.7 L 25.1 -12.8 L 25.8 -14.1 L 26.5 -15.4 L 27.2 -16.7 L 27.9 -18.0 L 28.7 -19.3 L 29.7 -20.4 L 30.9 -21.3 L 32.1 -21.9 L 33.6 -22.4 L 35.0 -22.8 L 36.4 -23.2 L 37.9 -23.5 L 39.4 -23.7 L 40.8 -23.9 L 42.3 -24.1 L 43.8 -24.3 L 45.2 -24.4 L 46.7 -24.5 L 48.2 -24.6 L 49.7 -24.7 L 51.2 -24.7 L 52.7 -24.7 L 54.1 -24.7 L 55.6 -24.7 L 57.1 -24.6 L 58.6 -24.5 L 60.0 -24.3 L 61.5 -24.1 L 62.9 -23.8 L 64.4 -23.5 L 65.8 -23.1 L 67.2 -22.7 L 68.6 -22.2 L 70.0 -21.7 L 71.4 -21.2 L 72.8 -20.6 L 74.1 -20.0 L 75.5 -19.4 L 76.8 -18.8 L 78.1 -18.1 L 79.4 -17.4 L 80.8 -16.7 L 82.0 -16.0 L 83.3 -15.3 L 84.6 -14.6 L 85.9 -13.9 L 87.2 -13.2 L 88.5 -12.4 L 89.8 -11.7 L 91.0 -10.9 L 92.2 -9.9 L 93.3 -8.9 L 94.1 -7.7 L 94.7 -6.4 L 95.0 -4.9 L 95.0 -3.5 L 94.7 -2.0 L 94.3 -0.6 L 93.8 0.8 L 93.2 2.2 L 92.6 3.5 L 91.9 4.9 L 91.2 6.2 L 90.5 7.5 L 89.7 8.7 L 88.9 10.0 L 88.1 11.2 L 87.2 12.5 L 86.4 13.7 L 85.5 14.9 L 84.5 16.1 L 83.6 17.1 L 82.6 18.3 L 81.5 19.2 L 80.3 20.0 L 78.9 20.6 L 77.5 21.1 L 76.1 21.4 L 74.6 21.7 L 73.1 21.9 L 71.7 22.0 L 70.2 22.3 L 68.8 22.6 L 67.4 23.2 L 66.1 23.8 L 64.7 24.4 L 63.3 25.0 L 62.0 25.6 L 60.7 26.3 L 59.4 27.1 L 58.3 28.0 L 57.2 29.1 L 56.4 30.3 L 55.9 31.6 L 55.7 33.1 L 55.7 34.6 L 55.8 36.1 L 56.0 37.6 L 56.2 39.0 L 56.5 40.5 L 56.6 42.0 L 56.8 43.5 L 56.7 44.9 L 56.5 46.4 L 56.0 47.8 L 55.4 49.1 L 54.6 50.4 L 53.8 51.6 L 52.8 52.6 L 51.6 53.5 L 50.3 54.3 L 49.0 54.8 L 47.6 55.3 L 46.1 55.7 L 44.7 55.9 L 43.2 56.2 L 41.7 56.3 L 40.3 56.4 L 38.7 56.5 L 37.3 56.5 L 35.8 56.5 L 34.3 56.5 L 32.8 56.5 L 31.4 56.5 L 29.9 56.5 L 28.4 56.4 L 26.9 56.4 L 25.4 56.4 L 23.9 56.3 L 22.4 56.3 L 21.0 56.2 L 19.5 56.1 L 18.0 56.1 L 16.5 56.0 L 15.0 56.0 L 13.6 56.0 L 12.0 55.9 L 10.6 55.9 Z" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"></path>
                 <g id="minimap-ai-dots"></g>
                 <circle id="minimap-player-dot" cx="0" cy="0" r="8" fill="#ef4444" stroke="#ffffff" stroke-width="3"></circle>
             </svg>
@@ -554,11 +575,34 @@ document.addEventListener('click',function(event){
                 laps: 2,
                 width: 24,
                 scale: 3.2,
+                // 依官方 T1–T14 賽道圖重新繪製（約 5 公里長度，起終點位於下方主直道）
                 points: [
-                    [0, -140], [10, -240], [35, -310], [85, -320], [130, -280],
-                    [165, -210], [180, -120], [160, -20], [135, 65], [140, 150],
-                    [110, 230], [45, 285], [-40, 290], [-115, 240], [-155, 160],
-                    [-145, 70], [-115, -10], [-125, -90], [-85, -145], [-30, -125]
+                    [20, 145],    // 起終點直道中段
+                    [-65, 145],   // 主直道末段 (Speed Trap)
+                    [-95, 145],   // T1 入口
+                    [-115, 128],  // T2
+                    [-155, 118],  // Sector 1 直道
+                    [-215, 108],  // T3 急彎入口
+                    [-245, 85],   // T3 頂點
+                    [-215, 48],   // T4
+                    [-255, 5],    // T5
+                    [-245, -55],  // T5-T6 直道
+                    [-218, -118], // T6
+                    [-185, -125], // T7
+                    [-145, -152], // T8 頂點
+                    [-85, -142],  // Sector 2 高速弧線
+                    [-35, -75],   // 下坡路段
+                    [5, -38],     // 彎前緩衝
+                    [55, -32],    // T9
+                    [82, -62],    // T10
+                    [155, -68],   // Back Straight
+                    [215, -45],   // Sector 3 前段
+                    [248, -15],   // T11 急彎
+                    [215, 45],    // T12
+                    [175, 58],    // T12 出口
+                    [145, 78],    // T13 入口
+                    [145, 122],   // T14 出口
+                    [115, 145]    // 回到主直道
                 ]
             },
             {
@@ -593,7 +637,7 @@ document.addEventListener('click',function(event){
 
         const ERS_MODES = [
             { label: '回收', speedMult: 0.92, drainRate: -14, color: 'text-sky-400 border-sky-500/40 bg-sky-500/20' },
-            { label: '正常', speedMult: 1.00, drainRate: 0, color: 'text-emerald-400 border-emerald-500/40 bg-emerald-500/20' },
+            { label: '正常', speedMult: 1.00, drainRate: 4, color: 'text-emerald-400 border-emerald-500/40 bg-emerald-500/20' },
             { label: '排位', speedMult: 1.05, drainRate: 12, color: 'text-amber-400 border-amber-500/40 bg-amber-500/20' },
             { label: '超車', speedMult: 1.12, drainRate: 24, color: 'text-red-400 border-red-500/40 bg-red-500/20' }
         ];
@@ -621,6 +665,7 @@ document.addEventListener('click',function(event){
 
         let roadGroup = null;
         let playerCarMesh = null;
+        let customBlenderModel = null; // 儲存使用者匯入的 Blender 3D 模型
         let aiCars = [];
         let raceActive = false;
         let raceFinished = false;
@@ -662,22 +707,156 @@ document.addEventListener('click',function(event){
         scene.background = new THREE.Color(0x09090b);
         scene.fog = new THREE.FogExp2(0x18181b, 0.00055);
 
-        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.5, 5000);
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.5, 6000);
         const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        // 啟用 PBR 物理渲染：ACES 電影級色調映射與 sRGB 色彩空間
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.05;
+        renderer.outputEncoding = THREE.sRGBEncoding;
         container.appendChild(renderer.domElement);
 
-        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x27272a, 0.9);
+        // 建立自然中性的 PBR 環境光貼圖 (IBL + Global Illumination 近似)，避免車身偏色
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        pmremGenerator.compileEquirectangularShader();
+        const envScene = new THREE.Scene();
+        envScene.background = new THREE.Color(0xbcd7f0);
+        const skyLightMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(40, 40),
+            new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide })
+        );
+        skyLightMesh.position.set(0, 12, 0);
+        skyLightMesh.rotation.x = Math.PI / 2;
+        envScene.add(skyLightMesh);
+        const bounceGroundMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(40, 40),
+            new THREE.MeshBasicMaterial({ color: 0x3f6212, side: THREE.DoubleSide })
+        );
+        bounceGroundMesh.position.set(0, -10, 0);
+        bounceGroundMesh.rotation.x = -Math.PI / 2;
+        envScene.add(bounceGroundMesh);
+        const sideLight1 = new THREE.Mesh(
+            new THREE.PlaneGeometry(30, 12),
+            new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+        );
+        sideLight1.position.set(16, 4, 8);
+        sideLight1.lookAt(0, 0, 0);
+        envScene.add(sideLight1);
+        const sideLight2 = new THREE.Mesh(
+            new THREE.PlaneGeometry(30, 12),
+            new THREE.MeshBasicMaterial({ color: 0xe2e8f0, side: THREE.DoubleSide })
+        );
+        sideLight2.position.set(-16, 4, -8);
+        sideLight2.lookAt(0, 0, 0);
+        envScene.add(sideLight2);
+        scene.environment = pmremGenerator.fromScene(envScene, 0.04).texture;
+        pmremGenerator.dispose();
+
+        // Volumetric Clouds（多層體積感雲層群）
+        const cloudGroup = new THREE.Group();
+        const cloudMat = new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            roughness: 0.95,
+            metalness: 0.0,
+            transparent: true,
+            opacity: 0.72
+        });
+        const cloudPuffGeo = new THREE.DodecahedronGeometry(1, 2);
+        const cloudClusters = [];
+        for (let i = 0; i < 38; i++) {
+            const cluster = new THREE.Group();
+            const ang = (i / 38) * Math.PI * 2;
+            const dist = 260 + (i % 5) * 280;
+            const baseY = 185 + (i % 4) * 28;
+            cluster.position.set(Math.cos(ang) * dist, baseY, Math.sin(ang) * dist);
+            const puffs = 4 + (i % 4);
+            for (let p = 0; p < puffs; p++) {
+                const puff = new THREE.Mesh(cloudPuffGeo, cloudMat);
+                const sx = 28 + (p % 3) * 14;
+                const sy = 10 + (p % 2) * 5;
+                const sz = 22 + ((p + 1) % 3) * 12;
+                puff.scale.set(sx, sy, sz);
+                puff.position.set((p - puffs * 0.5) * 18, (p % 2) * 3.5, ((p * 7) % 13 - 6) * 2.5);
+                cluster.add(puff);
+            }
+            cloudGroup.add(cluster);
+            cloudClusters.push({ group: cluster, speed: 1.6 + (i % 4) * 0.45 });
+        }
+        scene.add(cloudGroup);
+
+        // ==========================================
+        // 2.5 程序化 Normal Map (法線貼圖) 生成器
+        // ==========================================
+        function createCarbonNormalMap() {
+            const c = document.createElement('canvas');
+            c.width = 128; c.height = 128;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#8080ff';
+            ctx.fillRect(0, 0, 128, 128);
+            const step = 8;
+            for (let y = 0; y < 128; y += step) {
+                for (let x = 0; x < 128; x += step) {
+                    const even = ((x / step) + (y / step)) % 2 === 0;
+                    ctx.fillStyle = even ? '#9c9cff' : '#6464ff';
+                    ctx.fillRect(x + 1, y + 1, step - 2, step - 2);
+                }
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(4, 4);
+            return tex;
+        }
+
+        function createAsphaltNormalMap() {
+            const c = document.createElement('canvas');
+            c.width = 256; c.height = 256;
+            const ctx = c.getContext('2d');
+            const img = ctx.createImageData(256, 256);
+            for (let i = 0; i < img.data.length; i += 4) {
+                const nx = 116 + Math.floor(Math.random() * 24);
+                const ny = 116 + Math.floor(Math.random() * 24);
+                img.data[i] = nx;
+                img.data[i + 1] = ny;
+                img.data[i + 2] = 240;
+                img.data[i + 3] = 255;
+            }
+            ctx.putImageData(img, 0, 0);
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(40, 40);
+            return tex;
+        }
+
+        const carbonNormalMap = createCarbonNormalMap();
+        const asphaltNormalMap = createAsphaltNormalMap();
+
+        // Global Illumination 近似：天空光＋地面反彈光 + 主方向光陰影貼圖 (Shadow Map)
+        const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x3f6212, 1.05);
         scene.add(hemiLight);
-        const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+        const giBounceLight = new THREE.DirectionalLight(0xbbe7a0, 0.35);
+        giBounceLight.position.set(-140, -60, -120);
+        scene.add(giBounceLight);
+        const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
         dirLight.position.set(180, 320, 140);
         dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 2048;
+        dirLight.shadow.mapSize.height = 2048;
+        dirLight.shadow.camera.near = 20;
+        dirLight.shadow.camera.far = 1200;
+        const dShadow = 220;
+        dirLight.shadow.camera.left = -dShadow;
+        dirLight.shadow.camera.right = dShadow;
+        dirLight.shadow.camera.top = dShadow;
+        dirLight.shadow.camera.bottom = -dShadow;
+        dirLight.shadow.bias = -0.0005;
         scene.add(dirLight);
+        scene.add(dirLight.target);
 
         const groundGeo = new THREE.PlaneGeometry(7000, 7000);
-        const groundMat = new THREE.MeshStandardMaterial({ color: 0x1a3a22, roughness: 0.95 });
+        const groundMat = new THREE.MeshStandardMaterial({ color: 0x2d5a27, roughness: 0.92 });
         const ground = new THREE.Mesh(groundGeo, groundMat);
         ground.rotation.x = -Math.PI / 2;
         ground.position.y = -0.15;
@@ -724,8 +903,9 @@ document.addEventListener('click',function(event){
             const inRace = (id === 'screen-race');
             if (roadGroup) roadGroup.visible = inRace;
             if (ground) ground.visible = inRace;
-            scene.background = new THREE.Color(inRace ? 0x60a5fa : 0x09090b);
-            scene.fog = new THREE.FogExp2(inRace ? 0x93c5fd : 0x18181b, inRace ? 0.00045 : 0.00055);
+            if (cloudGroup) cloudGroup.visible = inRace;
+            scene.background = new THREE.Color(inRace ? 0x87ceeb : 0x0f172a);
+            scene.fog = new THREE.FogExp2(inRace ? 0xc8e3f8 : 0x1e293b, inRace ? 0.00038 : 0.0005);
         }
 
         function toggleHelp(show) {
@@ -736,10 +916,19 @@ document.addEventListener('click',function(event){
         }
 
         function copyFullCode() {
-            const htmlCode = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            // 建立乾淨的文件副本，移除已動態產生的 <canvas> 與提示文字，確保複製後開啟能正常重新建立 3D 建模與場景
+            const clone = document.documentElement.cloneNode(true);
+            const canvasContainer = clone.querySelector('#game-canvas-container');
+            if (canvasContainer) canvasContainer.innerHTML = '';
+            const toast = clone.querySelector('#toast-box');
+            if (toast) {
+                toast.classList.add('hidden');
+                toast.textContent = '';
+            }
+            const htmlCode = '<!DOCTYPE html>\n' + clone.outerHTML;
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(htmlCode).then(() => {
-                    showToast('✅ 已複製完整程式碼到剪貼簿！');
+                    showToast('✅ 已複製完整程式碼（含完整 3D 建模腳本）！');
                 }).catch(() => fallbackCopy(htmlCode));
             } else {
                 fallbackCopy(htmlCode);
@@ -756,6 +945,45 @@ document.addEventListener('click',function(event){
             try { document.execCommand('copy'); showToast('✅ 已複製完整程式碼！'); }
             catch (e) { showToast('⚠️ 複製失敗，請手動選取'); }
             document.body.removeChild(ta);
+        }
+
+        function importBlenderCar(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            const loader = new THREE.GLTFLoader();
+            showToast('⏳ 正在載入 Blender 3D 模型...');
+            loader.load(url, (gltf) => {
+                const model = gltf.scene;
+                // 自動縮放並對齊地面，讓任何尺寸的 Blender 模型都能剛好放進賽道
+                const box = new THREE.Box3().setFromObject(model);
+                const size = box.getSize(new THREE.Vector3());
+                const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+                const targetLen = 5.4;
+                model.scale.multiplyScalar(targetLen / maxDim);
+                const newBox = new THREE.Box3().setFromObject(model);
+                const center = newBox.getCenter(new THREE.Vector3());
+                model.position.x -= center.x;
+                model.position.z -= center.z;
+                model.position.y -= newBox.min.y;
+                model.traverse((child) => {
+                    if (child.isMesh) {
+                        child.castShadow = true;
+                        child.receiveShadow = true;
+                    }
+                });
+
+                customBlenderModel = model;
+                if (playerCarMesh) scene.remove(playerCarMesh);
+                playerCarMesh = customBlenderModel.clone();
+                scene.add(playerCarMesh);
+                URL.revokeObjectURL(url);
+                showToast('✅ 已成功匯入 Blender 模型！');
+            }, undefined, (err) => {
+                console.error(err);
+                showToast('❌ 模型載入失敗，請確認為 .glb 或 .gltf 格式');
+                URL.revokeObjectURL(url);
+            });
         }
 
         function openTeamSelect(mode) {
@@ -844,14 +1072,18 @@ document.addEventListener('click',function(event){
             }
         }
 
-        function cycleErsMode() {
-            ersModeIndex = (ersModeIndex + 1) % ERS_MODES.length;
+        function setErsMode(idx) {
+            ersModeIndex = idx;
             const m = ERS_MODES[ersModeIndex];
             const btn = document.getElementById('btn-ers-mode');
             if (btn) {
                 btn.textContent = `MODE: ${m.label} [E]`;
                 btn.className = `px-2.5 py-1 rounded-lg border text-[11px] font-black transition active:scale-95 ${m.color}`;
             }
+        }
+
+        function cycleErsMode() {
+            setErsMode((ersModeIndex + 1) % ERS_MODES.length);
         }
 
         function triggerPitStop() {
@@ -877,39 +1109,156 @@ document.addEventListener('click',function(event){
         }
 
         function createF1Car(primaryColor, accentColor) {
+            if (customBlenderModel) {
+                return customBlenderModel.clone();
+            }
             const g = new THREE.Group();
-            const bodyMat = new THREE.MeshStandardMaterial({ color: primaryColor, metalness: 0.55, roughness: 0.25 });
-            const accMat = new THREE.MeshStandardMaterial({ color: accentColor, metalness: 0.4, roughness: 0.35 });
-            const darkMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.7 });
+            // 升級為 MeshPhysicalMaterial PBR 材質（含鏡面透明烤漆 Clearcoat 層）
+            const bodyMat = new THREE.MeshPhysicalMaterial({
+                color: primaryColor,
+                metalness: 0.72,
+                roughness: 0.18,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.06,
+                envMapIntensity: 1.35
+            });
+            const accMat = new THREE.MeshPhysicalMaterial({
+                color: accentColor,
+                metalness: 0.55,
+                roughness: 0.22,
+                clearcoat: 0.85,
+                clearcoatRoughness: 0.1,
+                envMapIntensity: 1.25
+            });
+            const carbonMat = new THREE.MeshStandardMaterial({
+                color: 0x18181b,
+                metalness: 0.35,
+                roughness: 0.55,
+                normalMap: carbonNormalMap,
+                normalScale: new THREE.Vector2(0.85, 0.85),
+                envMapIntensity: 0.95
+            });
+            const tireMat = new THREE.MeshStandardMaterial({
+                color: 0x111113,
+                metalness: 0.05,
+                roughness: 0.92
+            });
+            const rimMat = new THREE.MeshStandardMaterial({
+                color: 0xe4e4e7,
+                metalness: 0.95,
+                roughness: 0.14,
+                envMapIntensity: 1.5
+            });
 
-            const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.55, 4.4), bodyMat);
-            chassis.position.set(0, 0.55, 0);
+            // 1. 空氣力學底板 (Floor & Diffuser)
+            const floor = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.08, 4.9), carbonMat);
+            floor.position.set(0, 0.22, -0.1);
+            floor.castShadow = true;
+            floor.receiveShadow = true;
+            g.add(floor);
+
+            // 2. 流線型單體橫殼車身 (Monocoque)
+            const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.52, 3.6), bodyMat);
+            chassis.position.set(0, 0.52, -0.1);
             chassis.castShadow = true;
+            chassis.receiveShadow = true;
             g.add(chassis);
 
-            const nose = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.35, 1.8), accMat);
-            nose.position.set(0, 0.42, -2.5);
+            // 3. Blender 風格斜切側箱 (Sidepods)
+            [-0.82, 0.82].forEach(xPos => {
+                const pod = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.44, 2.25), bodyMat);
+                pod.position.set(xPos, 0.48, 0.35);
+                pod.castShadow = true;
+                pod.receiveShadow = true;
+                g.add(pod);
+                const intake = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.28, 0.14), carbonMat);
+                intake.position.set(xPos, 0.52, -0.78);
+                g.add(intake);
+                const trim = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.08, 2.15), accMat);
+                trim.position.set(xPos, 0.68, 0.38);
+                g.add(trim);
+            });
+
+            // 4. 錐形鼻錐與多層前翼 (Nose Cone & Front Wing)
+            const nose = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.28, 2.0), accMat);
+            nose.position.set(0, 0.38, -2.55);
+            nose.rotation.x = 0.08;
+            nose.castShadow = true;
             g.add(nose);
 
-            const fWing = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.1, 0.75), darkMat);
-            fWing.position.set(0, 0.25, -3.15);
-            g.add(fWing);
-
-            const rWing = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 0.65), accMat);
-            rWing.position.set(0, 1.25, 2.0);
-            g.add(rWing);
-
-            const cockpit = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.42, 1.2), darkMat);
-            cockpit.position.set(0, 0.92, -0.2);
-            g.add(cockpit);
-
-            const wheelGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.44, 14);
-            wheelGeo.rotateZ(Math.PI / 2);
-            [[-1.12, 0.46, -1.75], [1.12, 0.46, -1.75], [-1.15, 0.46, 1.65], [1.15, 0.46, 1.65]].forEach(p => {
-                const w = new THREE.Mesh(wheelGeo, darkMat);
-                w.position.set(p[0], p[1], p[2]);
-                g.add(w);
+            const fWingMain = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.07, 0.68), carbonMat);
+            fWingMain.position.set(0, 0.22, -3.25);
+            fWingMain.castShadow = true;
+            g.add(fWingMain);
+            const fWingFlap = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.06, 0.35), accMat);
+            fWingFlap.position.set(0, 0.3, -3.12);
+            fWingFlap.rotation.x = -0.22;
+            g.add(fWingFlap);
+            [-1.28, 1.28].forEach(xPos => {
+                const endplate = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 0.72), bodyMat);
+                endplate.position.set(xPos, 0.34, -3.22);
+                g.add(endplate);
             });
+
+            // 5. 引擎進氣口 (Airbox)、鯊魚鰭 (Shark Fin) 與雙層尾翼 (Rear Wing)
+            const airbox = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.42, 1.25), bodyMat);
+            airbox.position.set(0, 0.96, 0.65);
+            airbox.castShadow = true;
+            g.add(airbox);
+            const sharkFin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.46, 1.45), accMat);
+            sharkFin.position.set(0, 1.02, 1.35);
+            sharkFin.castShadow = true;
+            g.add(sharkFin);
+
+            const rWingLower = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.08, 0.46), carbonMat);
+            rWingLower.position.set(0, 1.15, 2.02);
+            rWingLower.castShadow = true;
+            g.add(rWingLower);
+            const rWingDrs = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.08, 0.32), accMat);
+            rWingDrs.position.set(0, 1.36, 2.15);
+            rWingDrs.rotation.x = -0.18;
+            rWingDrs.castShadow = true;
+            g.add(rWingDrs);
+            [-1.04, 1.04].forEach(xPos => {
+                const rEnd = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.72, 0.62), bodyMat);
+                rEnd.position.set(xPos, 1.05, 2.05);
+                g.add(rEnd);
+            });
+
+            // 6. 駕駛艙與 Halo 保護環
+            const cockpit = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.36, 1.05), carbonMat);
+            cockpit.position.set(0, 0.78, -0.35);
+            g.add(cockpit);
+            const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), accMat);
+            helmet.position.set(0, 0.96, -0.12);
+            g.add(helmet);
+            const halo = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.045, 8, 16, Math.PI), carbonMat);
+            halo.rotation.x = Math.PI / 2;
+            halo.rotation.z = Math.PI;
+            halo.position.set(0, 0.98, -0.42);
+            g.add(halo);
+
+            // 7. 輪胎、金屬輪框與前後懸吊支臂 (Wishbones)
+            const wheelGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.48, 20);
+            wheelGeo.rotateZ(Math.PI / 2);
+            const rimGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.50, 12);
+            rimGeo.rotateZ(Math.PI / 2);
+            const armGeo = new THREE.BoxGeometry(0.95, 0.05, 0.08);
+
+            [[-1.18, 0.46, -1.82], [1.18, 0.46, -1.82], [-1.22, 0.46, 1.62], [1.22, 0.46, 1.62]].forEach(p => {
+                const w = new THREE.Mesh(wheelGeo, tireMat);
+                w.position.set(p[0], p[1], p[2]);
+                w.castShadow = true;
+                w.receiveShadow = true;
+                g.add(w);
+                const r = new THREE.Mesh(rimGeo, rimMat);
+                r.position.set(p[0], p[1], p[2]);
+                g.add(r);
+                const arm = new THREE.Mesh(armGeo, carbonMat);
+                arm.position.set(p[0] * 0.52, p[1], p[2]);
+                g.add(arm);
+            });
+
             return g;
         }
 
@@ -989,16 +1338,27 @@ document.addEventListener('click',function(event){
                 pushQuad(targetKerb, rr0, rr0.clone().addScaledVector(r0, 1.6), rr1, rr1.clone().addScaledVector(r1, 1.6), 0.05);
             }
 
-            const makeMesh = (posArr, mat) => {
+            const makeMesh = (posArr, mat, castSh = false, recSh = true) => {
                 const geo = new THREE.BufferGeometry();
                 geo.setAttribute('position', new THREE.Float32BufferAttribute(posArr, 3));
                 geo.computeVertexNormals();
-                return new THREE.Mesh(geo, mat);
+                const m = new THREE.Mesh(geo, mat);
+                m.castShadow = castSh;
+                m.receiveShadow = recSh;
+                return m;
             };
-            roadGroup.add(makeMesh(roadPos, new THREE.MeshStandardMaterial({ color: 0x262626, roughness: 0.9 })));
-            roadGroup.add(makeMesh(gravelPos, gravelMat));
-            roadGroup.add(makeMesh(kerbRedPos, new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 })));
-            roadGroup.add(makeMesh(kerbWhitePos, new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 })));
+            roadGroup.add(makeMesh(roadPos, new THREE.MeshPhysicalMaterial({
+                color: 0x262626,
+                roughness: 0.72,
+                metalness: 0.08,
+                clearcoat: 0.22,
+                clearcoatRoughness: 0.45,
+                normalMap: asphaltNormalMap,
+                normalScale: new THREE.Vector2(1.2, 1.2)
+            }), false, true));
+            roadGroup.add(makeMesh(gravelPos, gravelMat, false, true));
+            roadGroup.add(makeMesh(kerbRedPos, new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 }), false, true));
+            roadGroup.add(makeMesh(kerbWhitePos, new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 }), false, true));
 
             // 沿著整個賽道連續生成護欄 + 防拋網（每 1 段皆連接成完整圍欄）
             const barrierBluePos = [], barrierWhitePos = [], fencePos = [];
@@ -1025,11 +1385,13 @@ document.addEventListener('click',function(event){
                     pushWallQuad(fencePos, bp0, bp1, 1.85, 4.5);
                 });
             }
-            roadGroup.add(makeMesh(barrierBluePos, barrierWallMatBlue));
-            roadGroup.add(makeMesh(barrierWhitePos, barrierWallMatWhite));
-            roadGroup.add(makeMesh(fencePos, fenceMat));
+            roadGroup.add(makeMesh(barrierBluePos, barrierWallMatBlue, true, true));
+            roadGroup.add(makeMesh(barrierWhitePos, barrierWallMatWhite, true, true));
+            roadGroup.add(makeMesh(fencePos, fenceMat, false, false));
 
-            // 沿線護欄後方密集配置面向賽道的觀眾看台
+            // 沿線護欄後方密集配置面向賽道的觀眾看台（使用 InstancedMesh 批次繪製）
+            const standTransforms = [];
+            const dummy = new THREE.Object3D();
             for (let i = 0; i < segs; i += 8) {
                 const t = i / segs;
                 const p = trackCurve.getPointAt(t);
@@ -1040,22 +1402,38 @@ document.addEventListener('click',function(event){
                     if (side === -1 && (t < 0.09 || t > 0.91)) return;
                     const sPos = p.clone().addScaledVector(right, side * (halfW + 23));
                     if (isClearOfTrack(sPos, halfW + 14)) {
-                        const stand = new THREE.Group();
-                        const base = new THREE.Mesh(new THREE.BoxGeometry(12, 9, 22), standBaseMat);
-                        base.position.y = 4.5;
-                        stand.add(base);
-                        const vip = new THREE.Mesh(new THREE.BoxGeometry(12.2, 3.2, 22), standGlassMat);
-                        vip.position.y = 10.6;
-                        stand.add(vip);
-                        const roof = new THREE.Mesh(new THREE.BoxGeometry(14, 0.8, 23), standRoofMat);
-                        roof.position.y = 12.6;
-                        stand.add(roof);
-                        stand.position.set(sPos.x, 0, sPos.z);
-                        stand.lookAt(stand.position.clone().add(tan));
-                        if (side === -1) stand.rotateY(Math.PI);
-                        roadGroup.add(stand);
+                        dummy.position.set(sPos.x, 0, sPos.z);
+                        dummy.lookAt(sPos.clone().add(tan));
+                        if (side === -1) dummy.rotateY(Math.PI);
+                        dummy.updateMatrix();
+                        standTransforms.push(dummy.matrix.clone());
                     }
                 });
+            }
+            if (standTransforms.length > 0) {
+                const count = standTransforms.length;
+                const baseGeo = new THREE.BoxGeometry(12, 9, 22);
+                baseGeo.translate(0, 4.5, 0);
+                const vipGeo = new THREE.BoxGeometry(12.2, 3.2, 22);
+                vipGeo.translate(0, 10.6, 0);
+                const roofGeo = new THREE.BoxGeometry(14, 0.8, 23);
+                roofGeo.translate(0, 12.6, 0);
+
+                const baseInst = new THREE.InstancedMesh(baseGeo, standBaseMat, count);
+                const vipInst = new THREE.InstancedMesh(vipGeo, standGlassMat, count);
+                const roofInst = new THREE.InstancedMesh(roofGeo, standRoofMat, count);
+                baseInst.castShadow = true;
+                baseInst.receiveShadow = true;
+                roofInst.castShadow = true;
+                for (let i = 0; i < count; i++) {
+                    baseInst.setMatrixAt(i, standTransforms[i]);
+                    vipInst.setMatrixAt(i, standTransforms[i]);
+                    roofInst.setMatrixAt(i, standTransforms[i]);
+                }
+                baseInst.instanceMatrix.needsUpdate = true;
+                vipInst.instanceMatrix.needsUpdate = true;
+                roofInst.instanceMatrix.needsUpdate = true;
+                roadGroup.add(baseInst, vipInst, roofInst);
             }
 
             // 起終點拱門與主直道大型看台
@@ -1076,38 +1454,61 @@ document.addEventListener('click',function(event){
             const pitLaneMat = new THREE.MeshStandardMaterial({ color: 0x3f3f46, roughness: 0.9 });
             const pitLane = new THREE.Mesh(new THREE.BoxGeometry(10, 0.06, 200), pitLaneMat);
             pitLane.position.set(-(halfW + 26), 0.02, 0);
+            pitLane.receiveShadow = true;
             arch.add(pitLane);
 
             // 維修區入口連接道 (Pit Entry) 與出口連接道 (Pit Exit)
             const pitEntry = new THREE.Mesh(new THREE.BoxGeometry(10, 0.06, 48), pitLaneMat);
             pitEntry.position.set(-(halfW + 13), 0.02, -118);
             pitEntry.rotation.y = -0.52;
+            pitEntry.receiveShadow = true;
             arch.add(pitEntry);
 
             const pitExit = new THREE.Mesh(new THREE.BoxGeometry(10, 0.06, 48), pitLaneMat);
             pitExit.position.set(-(halfW + 13), 0.02, 118);
             pitExit.rotation.y = 0.52;
+            pitExit.receiveShadow = true;
             arch.add(pitExit);
 
             const pitGarage = new THREE.Mesh(new THREE.BoxGeometry(12, 7.5, 165), standBaseMat);
             pitGarage.position.set(-(halfW + 37), 3.75, 0);
+            pitGarage.castShadow = true;
+            pitGarage.receiveShadow = true;
             arch.add(pitGarage);
 
-            // 樹木（確保遠離賽道）
+            // 樹木（確保遠離賽道，使用 InstancedMesh 批次繪製）
+            const treePositions = [];
             for (let i = 0; i < 65; i++) {
                 const ang = (i / 65) * Math.PI * 2;
                 const dist = 160 + (i % 7) * 90;
                 const tp = new THREE.Vector3(cx + Math.cos(ang) * dist, 0, cz + Math.sin(ang) * dist);
                 if (isClearOfTrack(tp, halfW + 28)) {
-                    const tree = new THREE.Group();
-                    const trunk = new THREE.Mesh(trunkGeo, trunkMat);
-                    trunk.position.y = 2.5;
-                    const leaf = new THREE.Mesh(leafGeo, leafMat);
-                    leaf.position.y = 9;
-                    tree.add(trunk, leaf);
-                    tree.position.copy(tp);
-                    roadGroup.add(tree);
+                    treePositions.push(tp);
                 }
+            }
+            if (treePositions.length > 0) {
+                const tCount = treePositions.length;
+                const trunkInstGeo = trunkGeo.clone();
+                trunkInstGeo.translate(0, 2.5, 0);
+                const leafInstGeo = leafGeo.clone();
+                leafInstGeo.translate(0, 9, 0);
+                const trunkInst = new THREE.InstancedMesh(trunkInstGeo, trunkMat, tCount);
+                const leafInst = new THREE.InstancedMesh(leafInstGeo, leafMat, tCount);
+                trunkInst.castShadow = true;
+                trunkInst.receiveShadow = true;
+                leafInst.castShadow = true;
+                leafInst.receiveShadow = true;
+                for (let i = 0; i < tCount; i++) {
+                    dummy.position.copy(treePositions[i]);
+                    dummy.rotation.set(0, (i * 1.1) % (Math.PI * 2), 0);
+                    dummy.scale.setScalar(1);
+                    dummy.updateMatrix();
+                    trunkInst.setMatrixAt(i, dummy.matrix);
+                    leafInst.setMatrixAt(i, dummy.matrix);
+                }
+                trunkInst.instanceMatrix.needsUpdate = true;
+                leafInst.instanceMatrix.needsUpdate = true;
+                roadGroup.add(trunkInst, leafInst);
             }
 
             roadGroup.add(arch);
@@ -1225,8 +1626,10 @@ document.addEventListener('click',function(event){
 
             showScreen('screen-race');
             if (sessionType === 'qualifying') {
-                showToast('⏱️ 排位賽開始！跑完 1 圈爭奪桿位');
+                setErsMode(2); // 排位賽自動切換為「排位」電能模式
+                showToast('⏱️ 排位賽開始！已自動切換至排位模式');
             } else {
+                setErsMode(1); // 正賽預設「正常」模式
                 showToast(`🏁 正賽發車！起跑順位 P${qualifyingGridPos}`);
             }
             runStartLights();
@@ -1387,11 +1790,21 @@ document.addEventListener('click',function(event){
         let lastTime = performance.now();
         const camTarget = new THREE.Vector3();
         const camPosDesired = new THREE.Vector3();
+        const ssrOverlay = document.getElementById('ssr-overlay');
 
         function animate(now) {
             requestAnimationFrame(animate);
             const dt = Math.min((now - lastTime) / 1000, 0.05);
             lastTime = now;
+
+            // 更新 Volumetric Clouds 體積雲緩慢飄動
+            if (cloudGroup && cloudGroup.visible) {
+                for (let i = 0; i < cloudClusters.length; i++) {
+                    const c = cloudClusters[i];
+                    c.group.position.x += c.speed * dt;
+                    if (c.group.position.x > 1600) c.group.position.x = -1600;
+                }
+            }
 
             if (currentScreen === 'screen-menu' || currentScreen === 'screen-teams' || currentScreen === 'screen-hub') {
                 if (playerCarMesh) {
@@ -1435,8 +1848,13 @@ document.addEventListener('click',function(event){
                             // 踩煞車動能回收 (MGU-K Regen) 快速充電
                             player.ers = Math.min(100, player.ers + 36 * dt);
                         } else if (player.ers <= 0 && activeMode.drainRate > 0) {
-                            activeMode = ERS_MODES[1];
+                            activeMode = ERS_MODES[0]; // 電量耗盡自動進入回收模式
+                        } else if (activeMode.drainRate > 0) {
+                            // 正常 / 排位 / 超車模式下，踩油門會依速率消耗電量
+                            const throttleFactor = keys.w ? 1.0 : 0.25;
+                            player.ers = Math.max(0, Math.min(100, player.ers - activeMode.drainRate * throttleFactor * dt));
                         } else {
+                            // 回收模式自動充電
                             player.ers = Math.max(0, Math.min(100, player.ers - activeMode.drainRate * dt));
                         }
                     }
@@ -1599,6 +2017,11 @@ document.addEventListener('click',function(event){
                 playerCarMesh.lookAt(player.x + pDir.x, 0, player.z + pDir.z);
                 playerCarMesh.rotateY(Math.PI);
 
+                // 跟隨玩家更新 Shadow Map 陰影投射中心
+                dirLight.target.position.set(player.x, 0, player.z);
+                dirLight.position.set(player.x + 160, 260, player.z + 120);
+                dirLight.target.updateMatrixWorld();
+
                 // 平滑追焦鏡頭
                 camPosDesired.copy(playerCarMesh.position)
                     .addScaledVector(pDir, -11.5)
@@ -1606,6 +2029,15 @@ document.addEventListener('click',function(event){
                 camera.position.lerp(camPosDesired, Math.min(1, 8 * dt));
                 camTarget.copy(playerCarMesh.position).addScaledVector(pDir, 12);
                 camera.lookAt(camTarget);
+
+                // 更新 Screen Space Reflections (SSR) 螢幕空間反射高光位置與強度
+                if (ssrOverlay) {
+                    const ssrX = 50 - player.steerInput * 16;
+                    const ssrY = 66 + Math.min(14, (player.speed / 350) * 14);
+                    ssrOverlay.style.setProperty('--ssr-x', ssrX.toFixed(1) + '%');
+                    ssrOverlay.style.setProperty('--ssr-y', ssrY.toFixed(1) + '%');
+                    ssrOverlay.style.opacity = (0.14 + Math.min(0.22, (player.speed / 350) * 0.22)).toFixed(2);
+                }
 
                 // 更新 HUD
                 const kmh = Math.round(player.speed);
@@ -1652,6 +2084,7 @@ document.addEventListener('click',function(event){
             buildTrack(0);
             if (roadGroup) roadGroup.visible = false;
             if (ground) ground.visible = false;
+            if (cloudGroup) cloudGroup.visible = false;
             playerCarMesh = createF1Car(selectedTeam.color, selectedTeam.accent);
             scene.add(playerCarMesh);
             animate(performance.now());
