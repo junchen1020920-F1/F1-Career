@@ -114,17 +114,17 @@ document.addEventListener('click',function(event){
             width: 100%;
             height: 100%;
         }
-        /* Screen Space Reflections (SSR) 螢幕空間反射光澤疊加層 */
+        /* Screen Space Reflections (SSR) 螢幕空間反射光澤疊加層（適度收斂以保持色彩鮮豔） */
         #ssr-overlay {
             position: fixed;
             inset: 0;
             pointer-events: none;
             z-index: 5;
             mix-blend-mode: screen;
-            opacity: 0.24;
+            opacity: 0.14;
             background:
-                radial-gradient(ellipse 75% 42% at var(--ssr-x, 50%) var(--ssr-y, 68%), rgba(224, 242, 254, 0.34) 0%, rgba(186, 230, 253, 0.10) 45%, transparent 75%),
-                linear-gradient(180deg, transparent 48%, rgba(255, 255, 255, 0.08) 76%, rgba(125, 211, 252, 0.14) 100%);
+                radial-gradient(ellipse 70% 38% at var(--ssr-x, 50%) var(--ssr-y, 68%), rgba(224, 242, 254, 0.24) 0%, rgba(186, 230, 253, 0.06) 45%, transparent 75%),
+                linear-gradient(180deg, transparent 52%, rgba(255, 255, 255, 0.05) 78%, rgba(125, 211, 252, 0.08) 100%);
             transition: opacity 0.2s ease;
         }
         .glass-panel {
@@ -161,19 +161,19 @@ document.addEventListener('click',function(event){
             -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,0.85), transparent 70%);
         }
     </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.-right-24{right:-6rem}.bottom-4{bottom:1rem}.left-1\/2{left:50%}.left-4{left:1rem}.right-4{right:1rem}.top-1\/2{top:50%}.top-20{top:5rem}.top-36{top:9rem}.top-4{top:1rem}.top-6{top:1.5rem}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.mr-1{margin-right:0.25rem}.mt-1{margin-top:0.25rem}.mt-6{margin-top:1.5rem}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2\.5{height:0.625rem}.h-3{height:0.75rem}.h-36{height:9rem}.h-4{height:1rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-\[520px\]{height:520px}.h-full{height:100%}.w-16{width:4rem}.w-2\.5{width:0.625rem}.w-36{width:9rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-\[520px\]{width:520px}.w-fit{width:-moz-fit-content;width:fit-content}.w-full{width:100%}.w-px{width:1px}.min-w-\[290px\]{min-width:290px}.min-w-\[90px\]{min-width:90px}.max-w-5xl{max-width:64rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-300\/60{border-color:rgb(252 211 77 / 0.6)}.border-amber-400\/50{border-color:rgb(251 191 36 / 0.5)}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-emerald-400\/60{border-color:rgb(52 211 153 / 0.6)}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-indigo-400\/40{border-color:rgb(129 140 248 / 0.4)}.border-red-400\/60{border-color:rgb(248 113 113 / 0.6)}.border-red-500\/50{border-color:rgb(239 68 68 / 0.5)}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-zinc-700{--tw-border-opacity:1;border-color:rgb(63 63 70 / var(--tw-border-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/85{background-color:rgb(245 158 11 / 0.85)}.bg-amber-500\/90{background-color:rgb(245 158 11 / 0.9)}.bg-amber-600\/80{background-color:rgb(217 119 6 / 0.8)}.bg-black\/30{background-color:rgb(0 0 0 / 0.3)}.bg-black\/40{background-color:rgb(0 0 0 / 0.4)}.bg-black\/60{background-color:rgb(0 0 0 / 0.6)}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-emerald-600\/85{background-color:rgb(5 150 105 / 0.85)}.bg-indigo-900\/80{background-color:rgb(49 46 129 / 0.8)}.bg-red-500{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-red-600\/20{background-color:rgb(220 38 38 / 0.2)}.bg-red-600\/85{background-color:rgb(220 38 38 / 0.85)}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-zinc-700\/80{background-color:rgb(63 63 70 / 0.8)}.bg-zinc-800{--tw-bg-opacity:1;background-color:rgb(39 39 42 / var(--tw-bg-opacity, 1))}.bg-zinc-800\/80{background-color:rgb(39 39 42 / 0.8)}.bg-zinc-900{--tw-bg-opacity:1;background-color:rgb(24 24 27 / var(--tw-bg-opacity, 1))}.bg-zinc-900\/80{background-color:rgb(24 24 27 / 0.8)}.bg-zinc-900\/90{background-color:rgb(24 24 27 / 0.9)}.bg-zinc-950\/90{background-color:rgb(9 9 11 / 0.9)}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-7{padding-left:1.75rem;padding-right:1.75rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.pb-2{padding-bottom:0.5rem}.pb-4{padding-bottom:1rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.font-sans{font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-none{line-height:1}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-black{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-indigo-200{--tw-text-opacity:1;color:rgb(199 210 254 / var(--tw-text-opacity, 1))}.text-purple-400{--tw-text-opacity:1;color:rgb(192 132 252 / var(--tw-text-opacity, 1))}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-zinc-200{--tw-text-opacity:1;color:rgb(228 228 231 / var(--tw-text-opacity, 1))}.text-zinc-300{--tw-text-opacity:1;color:rgb(212 212 216 / var(--tw-text-opacity, 1))}.text-zinc-400{--tw-text-opacity:1;color:rgb(161 161 170 / var(--tw-text-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-amber-500\/30{--tw-shadow-color:rgb(245 158 11 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-red-600\/30{--tw-shadow-color:rgb(220 38 38 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.blur-\[120px\]{--tw-blur:blur(120px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-100{transition-duration:100ms}.duration-75{transition-duration:75ms}.hover\:bg-amber-400:hover{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-500\/80:hover{background-color:rgb(245 158 11 / 0.8)}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-800\/80:hover{background-color:rgb(55 48 163 / 0.8)}.hover\:bg-red-500:hover{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.hover\:bg-red-600\/80:hover{background-color:rgb(220 38 38 / 0.8)}.hover\:bg-white\/15:hover{background-color:rgb(255 255 255 / 0.15)}.hover\:bg-zinc-600\/80:hover{background-color:rgb(82 82 91 / 0.8)}.hover\:bg-zinc-700:hover{--tw-bg-opacity:1;background-color:rgb(63 63 70 / var(--tw-bg-opacity, 1))}.hover\:bg-zinc-700\/80:hover{background-color:rgb(63 63 70 / 0.8)}.hover\:bg-zinc-800\/80:hover{background-color:rgb(39 39 42 / 0.8)}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:bg-amber-400:active{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.active\:bg-emerald-500:active{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.active\:bg-red-500:active{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.active\:bg-white\/30:active{background-color:rgb(255 255 255 / 0.3)}@media (min-width: 640px){.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}}@media (min-width: 768px){.md\:col-span-2{grid-column:span 2 / span 2}.md\:h-44{height:11rem}.md\:w-44{width:11rem}.md\:min-w-\[360px\]{min-width:360px}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.md\:p-10{padding:2.5rem}.md\:p-12{padding:3rem}.md\:text-3xl{font-size:1.875rem;line-height:2.25rem}.md\:text-6xl{font-size:3.75rem;line-height:1}.md\:text-base{font-size:1rem;line-height:1.5rem}.md\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 1024px){.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}</style></head>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.-right-24{right:-6rem}.bottom-4{bottom:1rem}.left-1\/2{left:50%}.left-4{left:1rem}.right-4{right:1rem}.top-1\/2{top:50%}.top-20{top:5rem}.top-36{top:9rem}.top-4{top:1rem}.top-6{top:1.5rem}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.mr-1{margin-right:0.25rem}.mt-1{margin-top:0.25rem}.mt-6{margin-top:1.5rem}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2\.5{height:0.625rem}.h-3{height:0.75rem}.h-36{height:9rem}.h-4{height:1rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-\[520px\]{height:520px}.h-full{height:100%}.w-10{width:2.5rem}.w-16{width:4rem}.w-2\.5{width:0.625rem}.w-28{width:7rem}.w-36{width:9rem}.w-48{width:12rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-\[520px\]{width:520px}.w-fit{width:-moz-fit-content;width:fit-content}.w-full{width:100%}.w-px{width:1px}.min-w-\[290px\]{min-width:290px}.min-w-\[90px\]{min-width:90px}.max-w-5xl{max-width:64rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-l-4{border-left-width:4px}.border-amber-300\/60{border-color:rgb(252 211 77 / 0.6)}.border-amber-400\/50{border-color:rgb(251 191 36 / 0.5)}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-emerald-400\/50{border-color:rgb(52 211 153 / 0.5)}.border-emerald-400\/60{border-color:rgb(52 211 153 / 0.6)}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-indigo-400\/40{border-color:rgb(129 140 248 / 0.4)}.border-red-400\/60{border-color:rgb(248 113 113 / 0.6)}.border-red-500\/50{border-color:rgb(239 68 68 / 0.5)}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-zinc-700{--tw-border-opacity:1;border-color:rgb(63 63 70 / var(--tw-border-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/85{background-color:rgb(245 158 11 / 0.85)}.bg-amber-500\/90{background-color:rgb(245 158 11 / 0.9)}.bg-amber-600\/80{background-color:rgb(217 119 6 / 0.8)}.bg-black\/30{background-color:rgb(0 0 0 / 0.3)}.bg-black\/40{background-color:rgb(0 0 0 / 0.4)}.bg-black\/60{background-color:rgb(0 0 0 / 0.6)}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-emerald-600\/80{background-color:rgb(5 150 105 / 0.8)}.bg-emerald-600\/85{background-color:rgb(5 150 105 / 0.85)}.bg-indigo-900\/80{background-color:rgb(49 46 129 / 0.8)}.bg-red-500{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-red-600\/20{background-color:rgb(220 38 38 / 0.2)}.bg-red-600\/85{background-color:rgb(220 38 38 / 0.85)}.bg-red-600\/90{background-color:rgb(220 38 38 / 0.9)}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-zinc-700\/80{background-color:rgb(63 63 70 / 0.8)}.bg-zinc-800{--tw-bg-opacity:1;background-color:rgb(39 39 42 / var(--tw-bg-opacity, 1))}.bg-zinc-800\/80{background-color:rgb(39 39 42 / 0.8)}.bg-zinc-800\/90{background-color:rgb(39 39 42 / 0.9)}.bg-zinc-900{--tw-bg-opacity:1;background-color:rgb(24 24 27 / var(--tw-bg-opacity, 1))}.bg-zinc-900\/80{background-color:rgb(24 24 27 / 0.8)}.bg-zinc-900\/90{background-color:rgb(24 24 27 / 0.9)}.bg-zinc-950\/90{background-color:rgb(9 9 11 / 0.9)}.bg-black\/50{background-color:rgb(0 0 0 / 0.5)}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-7{padding:1.75rem}.p-8{padding:2rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-7{padding-left:1.75rem;padding-right:1.75rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.pb-2{padding-bottom:0.5rem}.pb-4{padding-bottom:1rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.font-sans{font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-none{line-height:1}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-black{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-indigo-200{--tw-text-opacity:1;color:rgb(199 210 254 / var(--tw-text-opacity, 1))}.text-purple-400{--tw-text-opacity:1;color:rgb(192 132 252 / var(--tw-text-opacity, 1))}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-zinc-200{--tw-text-opacity:1;color:rgb(228 228 231 / var(--tw-text-opacity, 1))}.text-zinc-300{--tw-text-opacity:1;color:rgb(212 212 216 / var(--tw-text-opacity, 1))}.text-zinc-400{--tw-text-opacity:1;color:rgb(161 161 170 / var(--tw-text-opacity, 1))}.accent-amber-400{accent-color:#fbbf24}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-amber-500\/30{--tw-shadow-color:rgb(245 158 11 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-red-600\/30{--tw-shadow-color:rgb(220 38 38 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.blur-\[120px\]{--tw-blur:blur(120px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-100{transition-duration:100ms}.duration-75{transition-duration:75ms}.hover\:bg-amber-400:hover{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-500\/80:hover{background-color:rgb(245 158 11 / 0.8)}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-500\/80:hover{background-color:rgb(16 185 129 / 0.8)}.hover\:bg-indigo-800\/80:hover{background-color:rgb(55 48 163 / 0.8)}.hover\:bg-red-500:hover{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.hover\:bg-red-600\/80:hover{background-color:rgb(220 38 38 / 0.8)}.hover\:bg-white\/15:hover{background-color:rgb(255 255 255 / 0.15)}.hover\:bg-zinc-600\/80:hover{background-color:rgb(82 82 91 / 0.8)}.hover\:bg-zinc-700:hover{--tw-bg-opacity:1;background-color:rgb(63 63 70 / var(--tw-bg-opacity, 1))}.hover\:bg-zinc-700\/80:hover{background-color:rgb(63 63 70 / 0.8)}.hover\:bg-zinc-800\/80:hover{background-color:rgb(39 39 42 / 0.8)}.hover\:bg-white\/20:hover{background-color:rgb(255 255 255 / 0.2)}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:bg-amber-400:active{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.active\:bg-emerald-500:active{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.active\:bg-red-500:active{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.active\:bg-white\/30:active{background-color:rgb(255 255 255 / 0.3)}@media (min-width: 640px){.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}}@media (min-width: 768px){.md\:col-span-2{grid-column:span 2 / span 2}.md\:h-44{height:11rem}.md\:w-44{width:11rem}.md\:min-w-\[360px\]{min-width:360px}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.md\:p-10{padding:2.5rem}.md\:p-12{padding:3rem}.md\:text-3xl{font-size:1.875rem;line-height:2.25rem}.md\:text-6xl{font-size:3.75rem;line-height:1}.md\:text-base{font-size:1rem;line-height:1.5rem}.md\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 1024px){.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}</style></head>
 <body>
 
     <!-- 3D 畫布容器 -->
     <div id="game-canvas-container"></div>
     <!-- Screen Space Reflections (SSR) 光澤反射層 -->
-    <div id="ssr-overlay"></div>
+    <div id="ssr-overlay" style="--ssr-x: 50.0%; --ssr-y: 68.0%; opacity: 0.09;"></div>
 
     <!-- 訊息提示框 -->
-    <div id="toast-box" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full bg-zinc-900/90 border border-red-500/50 text-white font-bold text-sm shadow-2xl transition-all"></div>
+    <div id="toast-box" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-zinc-900/90 border border-red-500/50 text-white font-bold text-sm shadow-2xl transition-all hidden"></div>
 
     <!-- 1. 主選單 -->
-    <div id="screen-menu" class="fixed inset-0 z-20 flex flex-col justify-between p-6 md:p-12 menu-bg-overlay overflow-hidden">
+    <div id="screen-menu" class="fixed inset-0 z-20 flex-col justify-between p-6 md:p-12 menu-bg-overlay overflow-hidden flex">
         <div class="pointer-events-none absolute inset-0 menu-speed-lines"></div>
         <div class="pointer-events-none absolute -right-24 top-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full bg-red-600/20 blur-[120px]"></div>
 
@@ -226,7 +226,9 @@ document.addEventListener('click',function(event){
                 <div class="flex justify-between border-b border-white/10 pb-2"><span>切換電能模式</span><span class="font-bold text-amber-400">E 鍵 (或點擊 HUD 按鈕)</span></div>
                 <div class="flex justify-between border-b border-white/10 pb-2"><span>強制超車模式</span><span class="font-bold text-red-400">Shift / 空白鍵</span></div>
                 <div class="flex justify-between border-b border-white/10 pb-2"><span>進站維修</span><span class="font-bold text-amber-400">P 鍵</span></div>
+                <div class="flex justify-between border-b border-white/10 pb-2"><span>暫停選單</span><span class="font-bold text-zinc-200">Esc 鍵</span></div>
                 <div class="pt-2 text-xs text-zinc-400 space-y-1">
+                    <p>• <b class="text-white">理想賽車線</b>：<span class="text-emerald-400 font-bold">綠線</span>踩油門、<span class="text-amber-400 font-bold">黃線</span>滑行、<span class="text-red-400 font-bold">紅線</span>煞車</p>
                     <p>• <b class="text-white">賽道限制</b>：可駛出路緣石，但累計超出 3 次將罰時 +5 秒</p>
                     <p>• <b class="text-sky-400">回收</b> 300 / <b class="text-emerald-400">正常</b> 320 (緩慢耗電) / <b class="text-amber-400">排位</b> 330 / <b class="text-red-400">超車</b> 350 km/h</p>
                 </div>
@@ -236,7 +238,7 @@ document.addEventListener('click',function(event){
     </div>
 
     <!-- 2. 車隊選擇 -->
-    <div id="screen-teams" class="fixed inset-0 z-20 hidden flex-col p-6 md:p-10 bg-zinc-950/90 overflow-y-auto">
+    <div id="screen-teams" class="fixed inset-0 z-20 flex-col p-6 md:p-10 bg-zinc-950/90 overflow-y-auto hidden">
         <div class="flex justify-between items-center mb-6 max-w-5xl mx-auto w-full">
             <div>
                 <h2 class="text-3xl font-black italic">選擇 2025 車隊</h2>
@@ -244,15 +246,220 @@ document.addEventListener('click',function(event){
             </div>
             <button onclick="showScreen('screen-menu')" class="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sm font-bold">返回主選單</button>
         </div>
-        <div id="team-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto w-full"></div>
+        <div class="max-w-5xl mx-auto w-full mb-4 flex items-center gap-3">
+            <span class="text-sm font-bold text-zinc-300">AI 難度：</span>
+            <input id="team-ai-difficulty" type="range" min="1" max="100" value="60" oninput="setAiDifficulty(this.value)" class="w-48 accent-amber-400 cursor-pointer">
+            <span id="team-ai-difficulty-val" class="text-sm font-black font-mono text-amber-400 w-10">60</span>
+        </div>
+        <div id="team-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto w-full"><div class="glass-panel p-5 rounded-2xl text-left border-l-4 flex flex-col justify-between gap-3" style="border-left-color: rgb(255, 122, 0);">
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-black text-lg">McLaren Formula 1</span>
+                            <span class="text-xs font-mono px-2 py-0.5 rounded bg-black/50" style="color:#ff7a00">336 km/h</span>
+                        </div>
+                        <div class="text-xs text-zinc-400 mb-3">2025 冠軍 • 833 PTS</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button data-code="NOR" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #4</div>
+                            <div class="text-xs font-black truncate">Lando Norris</div>
+                            <div class="text-[10px] text-zinc-400">423 PTS</div>
+                        </button>
+                        <button data-code="PIA" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #81</div>
+                            <div class="text-xs font-black truncate">Oscar Piastri</div>
+                            <div class="text-[10px] text-zinc-400">410 PTS</div>
+                        </button>
+                    </div>
+                </div><div class="glass-panel p-5 rounded-2xl text-left border-l-4 flex flex-col justify-between gap-3" style="border-left-color: rgb(184, 196, 212);">
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-black text-lg">Mercedes-AMG</span>
+                            <span class="text-xs font-mono px-2 py-0.5 rounded bg-black/50" style="color:#b8c4d4">329 km/h</span>
+                        </div>
+                        <div class="text-xs text-zinc-400 mb-3">第 2 名 • 469 PTS</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button data-code="RUS" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #63</div>
+                            <div class="text-xs font-black truncate">George Russell</div>
+                            <div class="text-[10px] text-zinc-400">319 PTS</div>
+                        </button>
+                        <button data-code="ANT" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #12</div>
+                            <div class="text-xs font-black truncate">Kimi Antonelli</div>
+                            <div class="text-[10px] text-zinc-400">150 PTS</div>
+                        </button>
+                    </div>
+                </div><div class="glass-panel p-5 rounded-2xl text-left border-l-4 flex flex-col justify-between gap-3" style="border-left-color: rgb(26, 62, 168);">
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-black text-lg">Red Bull Racing</span>
+                            <span class="text-xs font-mono px-2 py-0.5 rounded bg-black/50" style="color:#1a3ea8">328 km/h</span>
+                        </div>
+                        <div class="text-xs text-zinc-400 mb-3">第 3 名 • 451 PTS</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button data-code="VER" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #1</div>
+                            <div class="text-xs font-black truncate">Max Verstappen</div>
+                            <div class="text-[10px] text-zinc-400">421 PTS</div>
+                        </button>
+                        <button data-code="TSU" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #22</div>
+                            <div class="text-xs font-black truncate">Yuki Tsunoda</div>
+                            <div class="text-[10px] text-zinc-400">33 PTS</div>
+                        </button>
+                    </div>
+                </div><div class="glass-panel p-5 rounded-2xl text-left border-l-4 flex flex-col justify-between gap-3" style="border-left-color: rgb(255, 24, 1);">
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-black text-lg">Scuderia Ferrari</span>
+                            <span class="text-xs font-mono px-2 py-0.5 rounded bg-black/50" style="color:#ff1801">327 km/h</span>
+                        </div>
+                        <div class="text-xs text-zinc-400 mb-3">第 4 名 • 398 PTS</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button data-code="LEC" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #16</div>
+                            <div class="text-xs font-black truncate">Charles Leclerc</div>
+                            <div class="text-[10px] text-zinc-400">242 PTS</div>
+                        </button>
+                        <button data-code="HAM" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #44</div>
+                            <div class="text-xs font-black truncate">Lewis Hamilton</div>
+                            <div class="text-[10px] text-zinc-400">156 PTS</div>
+                        </button>
+                    </div>
+                </div><div class="glass-panel p-5 rounded-2xl text-left border-l-4 flex flex-col justify-between gap-3" style="border-left-color: rgb(0, 90, 255);">
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-black text-lg">Williams Racing</span>
+                            <span class="text-xs font-mono px-2 py-0.5 rounded bg-black/50" style="color:#005aff">322 km/h</span>
+                        </div>
+                        <div class="text-xs text-zinc-400 mb-3">第 5 名 • 137 PTS</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button data-code="ALB" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #23</div>
+                            <div class="text-xs font-black truncate">Alexander Albon</div>
+                            <div class="text-[10px] text-zinc-400">73 PTS</div>
+                        </button>
+                        <button data-code="SAI" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #55</div>
+                            <div class="text-xs font-black truncate">Carlos Sainz</div>
+                            <div class="text-[10px] text-zinc-400">64 PTS</div>
+                        </button>
+                    </div>
+                </div><div class="glass-panel p-5 rounded-2xl text-left border-l-4 flex flex-col justify-between gap-3" style="border-left-color: rgb(29, 78, 216);">
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-black text-lg">Racing Bulls</span>
+                            <span class="text-xs font-mono px-2 py-0.5 rounded bg-black/50" style="color:#1d4ed8">320 km/h</span>
+                        </div>
+                        <div class="text-xs text-zinc-400 mb-3">第 6 名 • 92 PTS</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button data-code="HAD" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #6</div>
+                            <div class="text-xs font-black truncate">Isack Hadjar</div>
+                            <div class="text-[10px] text-zinc-400">51 PTS</div>
+                        </button>
+                        <button data-code="LAW" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #30</div>
+                            <div class="text-xs font-black truncate">Liam Lawson</div>
+                            <div class="text-[10px] text-zinc-400">38 PTS</div>
+                        </button>
+                    </div>
+                </div><div class="glass-panel p-5 rounded-2xl text-left border-l-4 flex flex-col justify-between gap-3" style="border-left-color: rgb(0, 153, 115);">
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-black text-lg">Aston Martin</span>
+                            <span class="text-xs font-mono px-2 py-0.5 rounded bg-black/50" style="color:#009973">319 km/h</span>
+                        </div>
+                        <div class="text-xs text-zinc-400 mb-3">第 7 名 • 89 PTS</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button data-code="ALO" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #14</div>
+                            <div class="text-xs font-black truncate">Fernando Alonso</div>
+                            <div class="text-[10px] text-zinc-400">56 PTS</div>
+                        </button>
+                        <button data-code="STR" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #18</div>
+                            <div class="text-xs font-black truncate">Lance Stroll</div>
+                            <div class="text-[10px] text-zinc-400">33 PTS</div>
+                        </button>
+                    </div>
+                </div><div class="glass-panel p-5 rounded-2xl text-left border-l-4 flex flex-col justify-between gap-3" style="border-left-color: rgb(241, 245, 249);">
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-black text-lg">Haas F1 Team</span>
+                            <span class="text-xs font-mono px-2 py-0.5 rounded bg-black/50" style="color:#f1f5f9">318 km/h</span>
+                        </div>
+                        <div class="text-xs text-zinc-400 mb-3">第 8 名 • 79 PTS</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button data-code="BEA" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #87</div>
+                            <div class="text-xs font-black truncate">Oliver Bearman</div>
+                            <div class="text-[10px] text-zinc-400">41 PTS</div>
+                        </button>
+                        <button data-code="OCO" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #31</div>
+                            <div class="text-xs font-black truncate">Esteban Ocon</div>
+                            <div class="text-[10px] text-zinc-400">38 PTS</div>
+                        </button>
+                    </div>
+                </div><div class="glass-panel p-5 rounded-2xl text-left border-l-4 flex flex-col justify-between gap-3" style="border-left-color: rgb(0, 231, 1);">
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-black text-lg">Kick Sauber</span>
+                            <span class="text-xs font-mono px-2 py-0.5 rounded bg-black/50" style="color:#00e701">317 km/h</span>
+                        </div>
+                        <div class="text-xs text-zinc-400 mb-3">第 9 名 • 70 PTS</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button data-code="HUL" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #27</div>
+                            <div class="text-xs font-black truncate">Nico Hulkenberg</div>
+                            <div class="text-[10px] text-zinc-400">51 PTS</div>
+                        </button>
+                        <button data-code="BOR" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #5</div>
+                            <div class="text-xs font-black truncate">Gabriel Bortoleto</div>
+                            <div class="text-[10px] text-zinc-400">19 PTS</div>
+                        </button>
+                    </div>
+                </div><div class="glass-panel p-5 rounded-2xl text-left border-l-4 flex flex-col justify-between gap-3" style="border-left-color: rgb(0, 147, 255);">
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-black text-lg">Alpine F1 Team</span>
+                            <span class="text-xs font-mono px-2 py-0.5 rounded bg-black/50" style="color:#0093ff">314 km/h</span>
+                        </div>
+                        <div class="text-xs text-zinc-400 mb-3">第 10 名 • 22 PTS</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button data-code="GAS" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #10</div>
+                            <div class="text-xs font-black truncate">Pierre Gasly</div>
+                            <div class="text-[10px] text-zinc-400">22 PTS</div>
+                        </button>
+                        <button data-code="COL" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-left border border-white/10">
+                            <div class="text-[10px] text-amber-400 font-bold">替代車手 #43</div>
+                            <div class="text-xs font-black truncate">Franco Colapinto</div>
+                            <div class="text-[10px] text-zinc-400">0 PTS</div>
+                        </button>
+                    </div>
+                </div></div>
     </div>
 
     <!-- 3. 圍場中心 -->
-    <div id="screen-hub" class="fixed inset-0 z-20 hidden flex-col p-6 md:p-10 bg-zinc-950/92 overflow-y-auto">
+    <div id="screen-hub" class="fixed inset-0 z-20 flex-col p-6 md:p-10 bg-zinc-950/92 overflow-y-auto hidden">
         <div class="max-w-5xl mx-auto w-full space-y-6">
             <div class="flex flex-wrap justify-between items-center gap-4 border-b border-white/10 pb-4">
                 <div>
-                    <div id="hub-team-badge" class="inline-block px-3 py-1 rounded text-xs font-black mb-1 bg-red-600">FERRARI</div>
+                    <div id="hub-team-badge" class="inline-block px-3 py-1 rounded text-xs font-black mb-1 bg-red-600" style="background-color: rgb(255, 24, 1);">SCUDERIA FERRARI</div>
                     <h2 class="text-2xl md:text-3xl font-black italic">2025 車手生涯圍場</h2>
                 </div>
                 <div class="flex items-center gap-4">
@@ -287,6 +494,11 @@ document.addEventListener('click',function(event){
                             <option value="1">日本 - 鈴鹿 (Suzuka)</option>
                             <option value="2">義大利 - 蒙札 (Monza)</option>
                         </select>
+                        <div class="px-4 py-2 rounded-xl bg-zinc-900 border border-amber-500/40 flex items-center gap-2.5">
+                            <span class="text-xs font-bold text-amber-400">AI</span>
+                            <input id="hub-ai-difficulty" type="range" min="1" max="100" value="60" oninput="setAiDifficulty(this.value)" class="w-28 accent-amber-400 cursor-pointer">
+                            <span id="hub-ai-difficulty-val" class="text-sm font-black font-mono text-amber-400 w-8 text-right">60</span>
+                        </div>
                     </div>
                 </div>
 
@@ -319,14 +531,14 @@ document.addEventListener('click',function(event){
     </div>
 
     <!-- 4. 比賽 HUD -->
-    <div id="screen-race" class="fixed inset-0 z-10 hidden pointer-events-none">
+    <div id="screen-race" class="fixed inset-0 z-10 pointer-events-none hidden">
         <!-- 起跑 5 盞紅燈 -->
         <div id="start-lights" class="fixed top-20 left-1/2 -translate-x-1/2 flex gap-3 p-3 rounded-2xl bg-black/80 border border-white/15 shadow-2xl">
-            <div class="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700" id="light-1"></div>
-            <div class="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700" id="light-2"></div>
-            <div class="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700" id="light-3"></div>
-            <div class="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700" id="light-4"></div>
-            <div class="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700" id="light-5"></div>
+            <div class="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700" id="light-1" style="background: rgb(239, 68, 68); box-shadow: rgb(239, 68, 68) 0px 0px 18px;"></div>
+            <div class="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700" id="light-2" style="background: rgb(239, 68, 68); box-shadow: rgb(239, 68, 68) 0px 0px 18px;"></div>
+            <div class="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700" id="light-3" style="background: rgb(39, 39, 42); box-shadow: rgb(34, 197, 94) 0px 0px 18px;"></div>
+            <div class="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700" id="light-4" style="background: rgb(39, 39, 42); box-shadow: rgb(34, 197, 94) 0px 0px 18px;"></div>
+            <div class="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700" id="light-5" style="background: rgb(39, 39, 42); box-shadow: rgb(34, 197, 94) 0px 0px 18px;"></div>
         </div>
 
         <!-- 左上角：名次 / 圈數 / 時間 -->
@@ -334,12 +546,12 @@ document.addEventListener('click',function(event){
             <div class="glass-panel px-4 py-2 rounded-xl flex items-center gap-4">
                 <div>
                     <div class="text-[10px] text-zinc-400 font-bold">POS</div>
-                    <div id="hud-pos" class="text-2xl font-black italic text-white leading-none">P1<span class="text-xs text-zinc-400">/20</span></div>
+                    <div id="hud-pos" class="text-2xl font-black italic text-white leading-none">Q<span class="text-xs text-zinc-400">1</span></div>
                 </div>
                 <div class="w-px h-7 bg-white/15"></div>
                 <div>
                     <div class="text-[10px] text-zinc-400 font-bold">LAP</div>
-                    <div id="hud-lap" class="text-2xl font-black italic text-white leading-none">1<span class="text-xs text-zinc-400">/2</span></div>
+                    <div id="hud-lap" class="text-2xl font-black italic text-white leading-none">1<span class="text-xs text-zinc-400">/1</span></div>
                 </div>
                 <div class="w-px h-7 bg-white/15"></div>
                 <div>
@@ -373,12 +585,20 @@ document.addEventListener('click',function(event){
                 <span id="hud-offtrack-count" class="text-emerald-400">0/3</span>
                 <span id="hud-penalty-badge" class="hidden px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px]">+5s</span>
             </div>
-            <button onclick="exitToHub()" class="w-fit px-3 py-1 rounded-lg bg-black/60 hover:bg-red-600/80 border border-white/15 text-xs font-bold transition">
-                ✕ 離開比賽
-            </button>
-            <button id="btn-assist-toggle" onclick="toggleAssist()" class="w-fit px-3 py-1 rounded-lg bg-zinc-700/80 hover:bg-zinc-600/80 border border-white/15 text-xs font-bold transition">
-                駕駛輔助: OFF
-            </button>
+            <div class="flex flex-wrap gap-1.5">
+                <button onclick="togglePause(true)" class="w-fit px-3 py-1 rounded-lg bg-zinc-800/90 hover:bg-zinc-700 border border-white/15 text-xs font-bold transition">
+                    ⏸ 暫停 [Esc]
+                </button>
+                <button onclick="exitToHub()" class="w-fit px-3 py-1 rounded-lg bg-black/60 hover:bg-red-600/80 border border-white/15 text-xs font-bold transition">
+                    ✕ 離開比賽
+                </button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+                <button id="btn-assist-toggle" onclick="toggleAssist()" class="w-fit px-3 py-1 rounded-lg bg-zinc-700/80 hover:bg-zinc-600/80 border border-white/15 text-xs font-bold transition">
+                    駕駛輔助: OFF
+                </button>
+                <button id="btn-line-toggle" onclick="toggleRacingLine()" class="w-fit px-3 py-1 rounded-lg bg-zinc-700/80 hover:bg-zinc-600/80 border border-white/15 text-xs font-bold transition">理想賽車線: OFF</button>
+            </div>
             <button id="btn-pit-stop" onclick="triggerPitStop()" class="w-fit px-3 py-1 rounded-lg bg-amber-600/80 hover:bg-amber-500/80 border border-amber-400/50 text-xs font-bold transition">
                 進站維修 [P]
             </button>
@@ -395,7 +615,7 @@ document.addEventListener('click',function(event){
             <svg id="track-minimap" viewBox="-120 -120 240 240" class="w-full h-full">
                 <path id="minimap-path" d="M 9.1 55.9 L 7.7 55.9 L 6.2 55.9 L 4.7 55.9 L 3.2 55.9 L 1.7 55.9 L 0.3 55.9 L -1.2 55.9 L -2.7 55.9 L -4.2 55.9 L -5.7 55.9 L -7.2 55.9 L -8.6 55.9 L -10.1 55.9 L -11.6 55.9 L -13.1 55.9 L -14.6 55.9 L -16.1 55.9 L -17.5 55.9 L -19.0 55.9 L -20.5 55.9 L -22.0 55.9 L -23.4 55.9 L -25.0 55.9 L -26.4 56.0 L -27.9 56.1 L -29.3 56.2 L -30.8 56.4 L -32.3 56.3 L -33.7 56.0 L -35.1 55.5 L -36.3 54.6 L -37.3 53.5 L -38.2 52.3 L -39.2 51.2 L -40.3 50.3 L -41.6 49.5 L -43.0 49.0 L -44.4 48.5 L -45.8 48.1 L -47.2 47.7 L -48.7 47.4 L -50.1 47.1 L -51.5 46.8 L -53.0 46.5 L -54.5 46.2 L -55.9 45.9 L -57.4 45.6 L -58.8 45.4 L -60.3 45.2 L -61.7 45.0 L -63.2 44.8 L -64.7 44.6 L -66.2 44.4 L -67.6 44.2 L -69.1 44.1 L -70.6 43.9 L -72.0 43.6 L -73.5 43.4 L -75.0 43.1 L -76.4 42.8 L -77.9 42.5 L -79.3 42.0 L -80.6 41.5 L -82.0 40.9 L -83.4 40.3 L -84.7 39.7 L -86.0 39.0 L -87.3 38.2 L -88.4 37.3 L -89.5 36.3 L -90.3 35.0 L -90.7 33.6 L -90.4 32.2 L -89.5 31.0 L -88.5 29.9 L -87.4 28.9 L -86.2 28.0 L -85.1 27.0 L -83.9 26.1 L -82.8 25.1 L -81.7 24.1 L -80.8 23.0 L -79.9 21.7 L -79.4 20.3 L -79.5 18.9 L -80.1 17.6 L -81.0 16.4 L -82.1 15.3 L -83.2 14.4 L -84.3 13.4 L -85.5 12.5 L -86.7 11.6 L -87.9 10.7 L -89.0 9.8 L -90.2 8.8 L -91.3 7.8 L -92.3 6.8 L -93.2 5.6 L -94.0 4.3 L -94.5 3.0 L -94.8 1.5 L -95.0 0.1 L -95.0 -1.4 L -94.9 -2.9 L -94.8 -4.4 L -94.5 -5.8 L -94.2 -7.3 L -93.9 -8.7 L -93.5 -10.2 L -93.1 -11.6 L -92.7 -13.0 L -92.2 -14.4 L -91.8 -15.8 L -91.4 -17.3 L -90.9 -18.7 L -90.5 -20.0 L -90.1 -21.5 L -89.6 -22.9 L -89.1 -24.3 L -88.7 -25.7 L -88.2 -27.1 L -87.7 -28.5 L -87.2 -29.9 L -86.6 -31.3 L -86.1 -32.7 L -85.5 -34.0 L -84.9 -35.4 L -84.3 -36.8 L -83.7 -38.1 L -83.0 -39.4 L -82.2 -40.7 L -81.4 -42.0 L -80.6 -43.1 L -79.5 -44.2 L -78.2 -44.9 L -76.8 -45.3 L -75.4 -45.4 L -73.9 -45.3 L -72.4 -45.1 L -70.9 -45.1 L -69.5 -45.3 L -68.1 -45.8 L -66.8 -46.5 L -65.6 -47.4 L -64.4 -48.3 L -63.3 -49.3 L -62.2 -50.3 L -61.1 -51.3 L -60.0 -52.3 L -58.9 -53.2 L -57.6 -54.1 L -56.4 -54.8 L -55.0 -55.4 L -53.6 -55.9 L -52.2 -56.1 L -50.7 -56.3 L -49.2 -56.4 L -47.7 -56.5 L -46.3 -56.5 L -44.8 -56.5 L -43.3 -56.4 L -41.8 -56.3 L -40.3 -56.1 L -38.9 -55.8 L -37.5 -55.4 L -36.0 -55.0 L -34.7 -54.5 L -33.3 -53.9 L -32.0 -53.2 L -30.7 -52.4 L -29.6 -51.6 L -28.5 -50.6 L -27.4 -49.5 L -26.4 -48.4 L -25.5 -47.3 L -24.6 -46.1 L -23.7 -44.9 L -22.8 -43.7 L -22.0 -42.5 L -21.2 -41.2 L -20.4 -40.0 L -19.6 -38.7 L -18.8 -37.5 L -18.0 -36.2 L -17.2 -35.0 L -16.4 -33.7 L -15.6 -32.5 L -14.8 -31.2 L -13.9 -30.0 L -13.1 -28.8 L -12.1 -27.6 L -11.2 -26.5 L -10.2 -25.4 L -9.3 -24.3 L -8.3 -23.2 L -7.3 -22.1 L -6.3 -21.0 L -5.3 -19.9 L -4.3 -18.8 L -3.2 -17.8 L -2.1 -16.8 L -1.0 -15.9 L 0.2 -15.0 L 1.4 -14.2 L 2.7 -13.4 L 4.0 -12.8 L 5.4 -12.2 L 6.8 -11.7 L 8.2 -11.3 L 9.7 -10.9 L 11.1 -10.6 L 12.6 -10.4 L 14.0 -10.2 L 15.5 -10.1 L 17.0 -10.1 L 18.5 -10.1 L 19.9 -10.3 L 21.4 -10.5 L 22.8 -11.0 L 24.1 -11.7 L 25.1 -12.8 L 25.8 -14.1 L 26.5 -15.4 L 27.2 -16.7 L 27.9 -18.0 L 28.7 -19.3 L 29.7 -20.4 L 30.9 -21.3 L 32.1 -21.9 L 33.6 -22.4 L 35.0 -22.8 L 36.4 -23.2 L 37.9 -23.5 L 39.4 -23.7 L 40.8 -23.9 L 42.3 -24.1 L 43.8 -24.3 L 45.2 -24.4 L 46.7 -24.5 L 48.2 -24.6 L 49.7 -24.7 L 51.2 -24.7 L 52.7 -24.7 L 54.1 -24.7 L 55.6 -24.7 L 57.1 -24.6 L 58.6 -24.5 L 60.0 -24.3 L 61.5 -24.1 L 62.9 -23.8 L 64.4 -23.5 L 65.8 -23.1 L 67.2 -22.7 L 68.6 -22.2 L 70.0 -21.7 L 71.4 -21.2 L 72.8 -20.6 L 74.1 -20.0 L 75.5 -19.4 L 76.8 -18.8 L 78.1 -18.1 L 79.4 -17.4 L 80.8 -16.7 L 82.0 -16.0 L 83.3 -15.3 L 84.6 -14.6 L 85.9 -13.9 L 87.2 -13.2 L 88.5 -12.4 L 89.8 -11.7 L 91.0 -10.9 L 92.2 -9.9 L 93.3 -8.9 L 94.1 -7.7 L 94.7 -6.4 L 95.0 -4.9 L 95.0 -3.5 L 94.7 -2.0 L 94.3 -0.6 L 93.8 0.8 L 93.2 2.2 L 92.6 3.5 L 91.9 4.9 L 91.2 6.2 L 90.5 7.5 L 89.7 8.7 L 88.9 10.0 L 88.1 11.2 L 87.2 12.5 L 86.4 13.7 L 85.5 14.9 L 84.5 16.1 L 83.6 17.1 L 82.6 18.3 L 81.5 19.2 L 80.3 20.0 L 78.9 20.6 L 77.5 21.1 L 76.1 21.4 L 74.6 21.7 L 73.1 21.9 L 71.7 22.0 L 70.2 22.3 L 68.8 22.6 L 67.4 23.2 L 66.1 23.8 L 64.7 24.4 L 63.3 25.0 L 62.0 25.6 L 60.7 26.3 L 59.4 27.1 L 58.3 28.0 L 57.2 29.1 L 56.4 30.3 L 55.9 31.6 L 55.7 33.1 L 55.7 34.6 L 55.8 36.1 L 56.0 37.6 L 56.2 39.0 L 56.5 40.5 L 56.6 42.0 L 56.8 43.5 L 56.7 44.9 L 56.5 46.4 L 56.0 47.8 L 55.4 49.1 L 54.6 50.4 L 53.8 51.6 L 52.8 52.6 L 51.6 53.5 L 50.3 54.3 L 49.0 54.8 L 47.6 55.3 L 46.1 55.7 L 44.7 55.9 L 43.2 56.2 L 41.7 56.3 L 40.3 56.4 L 38.7 56.5 L 37.3 56.5 L 35.8 56.5 L 34.3 56.5 L 32.8 56.5 L 31.4 56.5 L 29.9 56.5 L 28.4 56.4 L 26.9 56.4 L 25.4 56.4 L 23.9 56.3 L 22.4 56.3 L 21.0 56.2 L 19.5 56.1 L 18.0 56.1 L 16.5 56.0 L 15.0 56.0 L 13.6 56.0 L 12.0 55.9 L 10.6 55.9 Z" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"></path>
                 <g id="minimap-ai-dots"></g>
-                <circle id="minimap-player-dot" cx="0" cy="0" r="8" fill="#ef4444" stroke="#ffffff" stroke-width="3"></circle>
+                <circle id="minimap-player-dot" cx="9.1" cy="55.9" r="8" fill="#ef4444" stroke="#ffffff" stroke-width="3"></circle>
             </svg>
         </div>
 
@@ -417,7 +637,7 @@ document.addEventListener('click',function(event){
                     </div>
                     <div class="flex flex-col items-center gap-1">
                         <div class="w-2.5 h-10 bg-zinc-800 rounded-full overflow-hidden flex items-end">
-                            <div id="hud-thr-bar" class="w-full bg-emerald-400 transition-all duration-75" style="height: 0%"></div>
+                            <div id="hud-thr-bar" class="w-full bg-emerald-400 transition-all duration-75" style="height: 0%;"></div>
                         </div>
                         <span class="text-[9px] font-bold text-zinc-400">THR</span>
                     </div>
@@ -435,11 +655,9 @@ document.addEventListener('click',function(event){
             </div>
 
             <div class="w-full flex items-center gap-2 pt-1 border-t border-white/10">
-                <button id="btn-ers-mode" onclick="cycleErsMode()" class="px-2.5 py-1 rounded-lg border text-[11px] font-black transition active:scale-95 text-emerald-400 border-emerald-500/40 bg-emerald-500/20">
-                    MODE: 正常 [E]
-                </button>
+                <button id="btn-ers-mode" onclick="cycleErsMode()" class="px-2.5 py-1 rounded-lg border text-[11px] font-black transition active:scale-95 text-amber-400 border-amber-500/40 bg-amber-500/20">MODE: 排位 [E]</button>
                 <div class="flex-1 h-2.5 bg-zinc-800 rounded-full overflow-hidden">
-                    <div id="hud-ers-bar" class="h-full bg-amber-400 transition-all duration-100" style="width: 100%"></div>
+                    <div id="hud-ers-bar" class="h-full bg-amber-400 transition-all duration-100" style="width: 100%;"></div>
                 </div>
                 <span id="hud-ers-pct" class="text-[11px] font-mono font-bold text-amber-400 w-9 text-right">100%</span>
             </div>
@@ -458,6 +676,27 @@ document.addEventListener('click',function(event){
                 <button id="touch-brake" class="w-16 h-16 rounded-2xl bg-red-600/85 border border-red-400/60 font-black text-sm active:bg-red-500 active:scale-95 transition select-none shadow-lg">煞車</button>
                 <button id="touch-gas" class="w-16 h-16 rounded-2xl bg-emerald-600/85 border border-emerald-400/60 font-black text-sm active:bg-emerald-500 active:scale-95 transition select-none shadow-lg">油門</button>
             </div>
+        </div>
+    </div>
+
+    <!-- 暫停選單 -->
+    <div id="modal-pause" class="fixed inset-0 z-40 items-center justify-center bg-black/80 p-4 hidden">
+        <div class="glass-panel rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl space-y-3">
+            <div class="text-xs font-bold text-amber-400 uppercase tracking-widest">RACE PAUSED</div>
+            <h2 class="text-3xl font-black italic mb-3">比賽已暫停</h2>
+            <button onclick="togglePause(false)" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-black transition">
+                ▶ 繼續比賽
+            </button>
+            <button onclick="restartCurrentSession()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black transition">
+                ↻ 重新開始本場
+            </button>
+            <button onclick="toggleRacingLine()" id="pause-line-btn" class="w-full py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-sm transition border border-white/10">理想賽車線: OFF</button>
+            <button onclick="toggleHelp(true)" class="w-full py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-sm transition border border-white/10">
+                操作說明
+            </button>
+            <button onclick="exitFromPause()" class="w-full py-3 rounded-xl bg-red-600/90 hover:bg-red-500 font-black transition">
+                ✕ 離開比賽
+            </button>
         </div>
     </div>
 
@@ -488,70 +727,70 @@ document.addEventListener('click',function(event){
         // ==========================================
         const TEAMS = [
             {
-                id: 'mclaren', name: 'McLaren Formula 1', color: 0xf97316, hex: '#f97316', accent: 0x0ea5e9, pts: 833, baseMaxKmh: 336, aiSpeed: 0.00072, desc: '2025 冠軍 • 833 PTS',
+                id: 'mclaren', name: 'McLaren Formula 1', color: 0xff7a00, hex: '#ff7a00', accent: 0x00b4ff, pts: 833, baseMaxKmh: 336, aiSpeed: 0.00072, desc: '2025 冠軍 • 833 PTS',
                 drivers: [
                     { code: 'NOR', name: 'Lando Norris', num: 4, pts: 423 },
                     { code: 'PIA', name: 'Oscar Piastri', num: 81, pts: 410 }
                 ]
             },
             {
-                id: 'mercedes', name: 'Mercedes-AMG', color: 0x94a3b8, hex: '#94a3b8', accent: 0x14b8a6, pts: 469, baseMaxKmh: 329, aiSpeed: 0.000685, desc: '第 2 名 • 469 PTS',
+                id: 'mercedes', name: 'Mercedes-AMG', color: 0xb8c4d4, hex: '#b8c4d4', accent: 0x00d2be, pts: 469, baseMaxKmh: 329, aiSpeed: 0.000685, desc: '第 2 名 • 469 PTS',
                 drivers: [
                     { code: 'RUS', name: 'George Russell', num: 63, pts: 319 },
                     { code: 'ANT', name: 'Kimi Antonelli', num: 12, pts: 150 }
                 ]
             },
             {
-                id: 'redbull', name: 'Red Bull Racing', color: 0x1e3a8a, hex: '#1e3a8a', accent: 0xef4444, pts: 451, baseMaxKmh: 328, aiSpeed: 0.00068, desc: '第 3 名 • 451 PTS',
+                id: 'redbull', name: 'Red Bull Racing', color: 0x1a3ea8, hex: '#1a3ea8', accent: 0xff1e2d, pts: 451, baseMaxKmh: 328, aiSpeed: 0.00068, desc: '第 3 名 • 451 PTS',
                 drivers: [
                     { code: 'VER', name: 'Max Verstappen', num: 1, pts: 421 },
                     { code: 'TSU', name: 'Yuki Tsunoda', num: 22, pts: 33 }
                 ]
             },
             {
-                id: 'ferrari', name: 'Scuderia Ferrari', color: 0xdc2626, hex: '#dc2626', accent: 0xfacc15, pts: 398, baseMaxKmh: 327, aiSpeed: 0.00067, desc: '第 4 名 • 398 PTS',
+                id: 'ferrari', name: 'Scuderia Ferrari', color: 0xff1801, hex: '#ff1801', accent: 0xffd700, pts: 398, baseMaxKmh: 327, aiSpeed: 0.00067, desc: '第 4 名 • 398 PTS',
                 drivers: [
                     { code: 'LEC', name: 'Charles Leclerc', num: 16, pts: 242 },
                     { code: 'HAM', name: 'Lewis Hamilton', num: 44, pts: 156 }
                 ]
             },
             {
-                id: 'williams', name: 'Williams Racing', color: 0x2563eb, hex: '#2563eb', accent: 0x38bdf8, pts: 137, baseMaxKmh: 322, aiSpeed: 0.00064, desc: '第 5 名 • 137 PTS',
+                id: 'williams', name: 'Williams Racing', color: 0x005aff, hex: '#005aff', accent: 0x00d4ff, pts: 137, baseMaxKmh: 322, aiSpeed: 0.00064, desc: '第 5 名 • 137 PTS',
                 drivers: [
                     { code: 'ALB', name: 'Alexander Albon', num: 23, pts: 73 },
                     { code: 'SAI', name: 'Carlos Sainz', num: 55, pts: 64 }
                 ]
             },
             {
-                id: 'racingbulls', name: 'Racing Bulls', color: 0x1d4ed8, hex: '#1d4ed8', accent: 0xf8fafc, pts: 92, baseMaxKmh: 320, aiSpeed: 0.000625, desc: '第 6 名 • 92 PTS',
+                id: 'racingbulls', name: 'Racing Bulls', color: 0x1d4ed8, hex: '#1d4ed8', accent: 0xffffff, pts: 92, baseMaxKmh: 320, aiSpeed: 0.000625, desc: '第 6 名 • 92 PTS',
                 drivers: [
                     { code: 'HAD', name: 'Isack Hadjar', num: 6, pts: 51 },
                     { code: 'LAW', name: 'Liam Lawson', num: 30, pts: 38 }
                 ]
             },
             {
-                id: 'aston', name: 'Aston Martin', color: 0x065f46, hex: '#065f46', accent: 0x84cc16, pts: 89, baseMaxKmh: 319, aiSpeed: 0.00062, desc: '第 7 名 • 89 PTS',
+                id: 'aston', name: 'Aston Martin', color: 0x009973, hex: '#009973', accent: 0xc2ff00, pts: 89, baseMaxKmh: 319, aiSpeed: 0.00062, desc: '第 7 名 • 89 PTS',
                 drivers: [
                     { code: 'ALO', name: 'Fernando Alonso', num: 14, pts: 56 },
                     { code: 'STR', name: 'Lance Stroll', num: 18, pts: 33 }
                 ]
             },
             {
-                id: 'haas', name: 'Haas F1 Team', color: 0xe2e8f0, hex: '#e2e8f0', accent: 0xdc2626, pts: 79, baseMaxKmh: 318, aiSpeed: 0.00061, desc: '第 8 名 • 79 PTS',
+                id: 'haas', name: 'Haas F1 Team', color: 0xf1f5f9, hex: '#f1f5f9', accent: 0xef4444, pts: 79, baseMaxKmh: 318, aiSpeed: 0.00061, desc: '第 8 名 • 79 PTS',
                 drivers: [
                     { code: 'BEA', name: 'Oliver Bearman', num: 87, pts: 41 },
                     { code: 'OCO', name: 'Esteban Ocon', num: 31, pts: 38 }
                 ]
             },
             {
-                id: 'sauber', name: 'Kick Sauber', color: 0x22c55e, hex: '#22c55e', accent: 0x18181b, pts: 70, baseMaxKmh: 317, aiSpeed: 0.00060, desc: '第 9 名 • 70 PTS',
+                id: 'sauber', name: 'Kick Sauber', color: 0x00e701, hex: '#00e701', accent: 0x18181b, pts: 70, baseMaxKmh: 317, aiSpeed: 0.00060, desc: '第 9 名 • 70 PTS',
                 drivers: [
                     { code: 'HUL', name: 'Nico Hulkenberg', num: 27, pts: 51 },
                     { code: 'BOR', name: 'Gabriel Bortoleto', num: 5, pts: 19 }
                 ]
             },
             {
-                id: 'alpine', name: 'Alpine F1 Team', color: 0x0284c7, hex: '#0284c7', accent: 0xec4899, pts: 22, baseMaxKmh: 314, aiSpeed: 0.000585, desc: '第 10 名 • 22 PTS',
+                id: 'alpine', name: 'Alpine F1 Team', color: 0x0093ff, hex: '#0093ff', accent: 0xff3ea5, pts: 22, baseMaxKmh: 314, aiSpeed: 0.000585, desc: '第 10 名 • 22 PTS',
                 drivers: [
                     { code: 'GAS', name: 'Pierre Gasly', num: 10, pts: 22 },
                     { code: 'COL', name: 'Franco Colapinto', num: 43, pts: 0 }
@@ -575,34 +814,12 @@ document.addEventListener('click',function(event){
                 laps: 2,
                 width: 24,
                 scale: 3.2,
-                // 依官方 T1–T14 賽道圖重新繪製（約 5 公里長度，起終點位於下方主直道）
                 points: [
-                    [20, 145],    // 起終點直道中段
-                    [-65, 145],   // 主直道末段 (Speed Trap)
-                    [-95, 145],   // T1 入口
-                    [-115, 128],  // T2
-                    [-155, 118],  // Sector 1 直道
-                    [-215, 108],  // T3 急彎入口
-                    [-245, 85],   // T3 頂點
-                    [-215, 48],   // T4
-                    [-255, 5],    // T5
-                    [-245, -55],  // T5-T6 直道
-                    [-218, -118], // T6
-                    [-185, -125], // T7
-                    [-145, -152], // T8 頂點
-                    [-85, -142],  // Sector 2 高速弧線
-                    [-35, -75],   // 下坡路段
-                    [5, -38],     // 彎前緩衝
-                    [55, -32],    // T9
-                    [82, -62],    // T10
-                    [155, -68],   // Back Straight
-                    [215, -45],   // Sector 3 前段
-                    [248, -15],   // T11 急彎
-                    [215, 45],    // T12
-                    [175, 58],    // T12 出口
-                    [145, 78],    // T13 入口
-                    [145, 122],   // T14 出口
-                    [115, 145]    // 回到主直道
+                    [20, 145], [-65, 145], [-95, 145], [-115, 128], [-155, 118],
+                    [-215, 108], [-245, 85], [-215, 48], [-255, 5], [-245, -55],
+                    [-218, -118], [-185, -125], [-145, -152], [-85, -142], [-35, -75],
+                    [5, -38], [55, -32], [82, -62], [155, -68], [215, -45],
+                    [248, -15], [215, 45], [175, 58], [145, 78], [145, 122], [115, 145]
                 ]
             },
             {
@@ -648,12 +865,27 @@ document.addEventListener('click',function(event){
         let currentTrackIdx = 0;
         let sessionType = 'race';
         let qualifyingGridPos = 1;
+        let aiDifficulty = 60;
+        function getAiSpeedMult() {
+            if (aiDifficulty <= 60) {
+                return 0.70 + ((aiDifficulty - 1) / 59) * 0.30;
+            }
+            return 1.00 + ((aiDifficulty - 60) / 40) * 0.28;
+        }
+        function getAiQualiOffset() {
+            if (aiDifficulty <= 60) {
+                return 8.0 - ((aiDifficulty - 1) / 59) * 8.0;
+            }
+            return -((aiDifficulty - 60) / 40) * 6.5;
+        }
         let ersModeIndex = 1;
         let inPitStop = false;
         let pitTimer = 0;
         let offTrackCount = 0;
         let wasOffTrack = false;
         let totalPenaltySec = 0;
+        let isPaused = false;
+        let racingLineEnabled = true;
 
         let replacedDriverCode = TEAMS[0].drivers[0].code;
         let assistEnabled = false;
@@ -664,8 +896,9 @@ document.addEventListener('click',function(event){
         };
 
         let roadGroup = null;
+        let racingLineMesh = null;
         let playerCarMesh = null;
-        let customBlenderModel = null; // 儲存使用者匯入的 Blender 3D 模型
+        let customBlenderModel = null;
         let aiCars = [];
         let raceActive = false;
         let raceFinished = false;
@@ -705,7 +938,7 @@ document.addEventListener('click',function(event){
         const container = document.getElementById('game-canvas-container');
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x09090b);
-        scene.fog = new THREE.FogExp2(0x18181b, 0.00055);
+        scene.fog = new THREE.FogExp2(0x18181b, 0.00045);
 
         const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.5, 6000);
         const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -713,27 +946,26 @@ document.addEventListener('click',function(event){
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        // 啟用 PBR 物理渲染：ACES 電影級色調映射與 sRGB 色彩空間
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.05;
+        renderer.toneMappingExposure = 1.24;
         renderer.outputEncoding = THREE.sRGBEncoding;
         container.appendChild(renderer.domElement);
 
-        // 建立自然中性的 PBR 環境光貼圖 (IBL + Global Illumination 近似)，避免車身偏色
+        // 建立明亮清澈的 PBR 環境光貼圖 (IBL + Global Illumination 近似)
         const pmremGenerator = new THREE.PMREMGenerator(renderer);
         pmremGenerator.compileEquirectangularShader();
         const envScene = new THREE.Scene();
-        envScene.background = new THREE.Color(0xbcd7f0);
+        envScene.background = new THREE.Color(0x7dd3fc);
         const skyLightMesh = new THREE.Mesh(
             new THREE.PlaneGeometry(40, 40),
-            new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide })
+            new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
         );
         skyLightMesh.position.set(0, 12, 0);
         skyLightMesh.rotation.x = Math.PI / 2;
         envScene.add(skyLightMesh);
         const bounceGroundMesh = new THREE.Mesh(
             new THREE.PlaneGeometry(40, 40),
-            new THREE.MeshBasicMaterial({ color: 0x3f6212, side: THREE.DoubleSide })
+            new THREE.MeshBasicMaterial({ color: 0x4d7c0f, side: THREE.DoubleSide })
         );
         bounceGroundMesh.position.set(0, -10, 0);
         bounceGroundMesh.rotation.x = -Math.PI / 2;
@@ -747,7 +979,7 @@ document.addEventListener('click',function(event){
         envScene.add(sideLight1);
         const sideLight2 = new THREE.Mesh(
             new THREE.PlaneGeometry(30, 12),
-            new THREE.MeshBasicMaterial({ color: 0xe2e8f0, side: THREE.DoubleSide })
+            new THREE.MeshBasicMaterial({ color: 0xf0f9ff, side: THREE.DoubleSide })
         );
         sideLight2.position.set(-16, 4, -8);
         sideLight2.lookAt(0, 0, 0);
@@ -762,7 +994,7 @@ document.addEventListener('click',function(event){
             roughness: 0.95,
             metalness: 0.0,
             transparent: true,
-            opacity: 0.72
+            opacity: 0.78
         });
         const cloudPuffGeo = new THREE.DodecahedronGeometry(1, 2);
         const cloudClusters = [];
@@ -833,13 +1065,13 @@ document.addEventListener('click',function(event){
         const carbonNormalMap = createCarbonNormalMap();
         const asphaltNormalMap = createAsphaltNormalMap();
 
-        // Global Illumination 近似：天空光＋地面反彈光 + 主方向光陰影貼圖 (Shadow Map)
-        const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x3f6212, 1.05);
+        // Global Illumination 近似 + 主方向光陰影貼圖 (Shadow Map)
+        const hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0x4d7c0f, 1.3);
         scene.add(hemiLight);
-        const giBounceLight = new THREE.DirectionalLight(0xbbe7a0, 0.35);
+        const giBounceLight = new THREE.DirectionalLight(0xc8f0a0, 0.45);
         giBounceLight.position.set(-140, -60, -120);
         scene.add(giBounceLight);
-        const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.4);
         dirLight.position.set(180, 320, 140);
         dirLight.castShadow = true;
         dirLight.shadow.mapSize.width = 2048;
@@ -856,29 +1088,26 @@ document.addEventListener('click',function(event){
         scene.add(dirLight.target);
 
         const groundGeo = new THREE.PlaneGeometry(7000, 7000);
-        const groundMat = new THREE.MeshStandardMaterial({ color: 0x2d5a27, roughness: 0.92 });
+        const groundMat = new THREE.MeshStandardMaterial({ color: 0x35a13d, roughness: 0.88 });
         const ground = new THREE.Mesh(groundGeo, groundMat);
         ground.rotation.x = -Math.PI / 2;
         ground.position.y = -0.15;
         ground.receiveShadow = true;
         scene.add(ground);
 
-        // 共享材質與幾何體（避免 ReferenceError）
-        const gravelMat = new THREE.MeshStandardMaterial({ color: 0xc2b280, roughness: 1.0 });
-        const standBaseMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
-        const standRoofMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4, metalness: 0.3 });
-        const standGlassMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.1, metalness: 0.8, transparent: true, opacity: 0.65 });
-        const barrierBlueMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.5 });
-        const barrierWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
-        const fenceMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.4, side: THREE.DoubleSide });
-        const crowdColors = [0xef4444, 0x3b82f6, 0xfacc15, 0x22c55e, 0xf97316, 0xe2e8f0];
+        const gravelMat = new THREE.MeshStandardMaterial({ color: 0xe6cf8b, roughness: 0.95 });
+        const standBaseMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.72 });
+        const standRoofMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25, metalness: 0.25 });
+        const standGlassMat = new THREE.MeshStandardMaterial({ color: 0x00b4ff, roughness: 0.1, metalness: 0.85, transparent: true, opacity: 0.8 });
+        const barrierWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+        const fenceMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.35, side: THREE.DoubleSide });
         const trunkGeo = new THREE.CylinderGeometry(0.6, 0.9, 5, 6);
-        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4033 });
+        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4423 });
         const leafGeo = new THREE.ConeGeometry(4.2, 10, 7);
-        const leafMat = new THREE.MeshStandardMaterial({ color: 0x166534 });
+        const leafMat = new THREE.MeshStandardMaterial({ color: 0x22b14c });
 
         // ==========================================
-        // 3. UI、賽道與 F1 賽車建立函式
+        // 3. UI、賽道、理想賽車線、暫停選單與 F1 賽車建立函式
         // ==========================================
         function showToast(msg) {
             const box = document.getElementById('toast-box');
@@ -890,6 +1119,9 @@ document.addEventListener('click',function(event){
         }
 
         function showScreen(id) {
+            isPaused = false;
+            const pm = document.getElementById('modal-pause');
+            if (pm) { pm.classList.add('hidden'); pm.classList.remove('flex'); }
             ['screen-menu', 'screen-teams', 'screen-hub', 'screen-race', 'screen-result'].forEach(s => {
                 const el = document.getElementById(s);
                 if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
@@ -904,8 +1136,8 @@ document.addEventListener('click',function(event){
             if (roadGroup) roadGroup.visible = inRace;
             if (ground) ground.visible = inRace;
             if (cloudGroup) cloudGroup.visible = inRace;
-            scene.background = new THREE.Color(inRace ? 0x87ceeb : 0x0f172a);
-            scene.fog = new THREE.FogExp2(inRace ? 0xc8e3f8 : 0x1e293b, inRace ? 0.00038 : 0.0005);
+            scene.background = new THREE.Color(inRace ? 0x38bdf8 : 0x0f172a);
+            scene.fog = new THREE.FogExp2(inRace ? 0xb3e5fc : 0x1e293b, inRace ? 0.00028 : 0.0005);
         }
 
         function toggleHelp(show) {
@@ -915,8 +1147,53 @@ document.addEventListener('click',function(event){
             m.classList.toggle('flex', show);
         }
 
+        function togglePause(pauseState) {
+            if (!raceActive && !isPaused) return;
+            isPaused = (typeof pauseState === 'boolean') ? pauseState : !isPaused;
+            keys.w = keys.s = keys.a = keys.d = keys.boost = false;
+            const m = document.getElementById('modal-pause');
+            if (m) {
+                m.classList.toggle('hidden', !isPaused);
+                m.classList.toggle('flex', isPaused);
+            }
+            if (isPaused) {
+                lastTime = performance.now();
+            } else {
+                lastTime = performance.now();
+            }
+        }
+
+        function restartCurrentSession() {
+            isPaused = false;
+            const m = document.getElementById('modal-pause');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+            startRaceInternal();
+        }
+
+        function exitFromPause() {
+            isPaused = false;
+            const m = document.getElementById('modal-pause');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+            exitToHub();
+        }
+
+        function toggleRacingLine() {
+            racingLineEnabled = !racingLineEnabled;
+            if (racingLineMesh) racingLineMesh.visible = racingLineEnabled;
+            const label = `理想賽車線: ${racingLineEnabled ? 'ON' : 'OFF'}`;
+            const hudBtn = document.getElementById('btn-line-toggle');
+            if (hudBtn) {
+                hudBtn.textContent = label;
+                hudBtn.className = racingLineEnabled
+                    ? 'w-fit px-3 py-1 rounded-lg bg-emerald-600/80 hover:bg-emerald-500/80 border border-emerald-400/50 text-xs font-bold transition'
+                    : 'w-fit px-3 py-1 rounded-lg bg-zinc-700/80 hover:bg-zinc-600/80 border border-white/15 text-xs font-bold transition';
+            }
+            const pauseBtn = document.getElementById('pause-line-btn');
+            if (pauseBtn) pauseBtn.textContent = label;
+            showToast(racingLineEnabled ? '🟢 理想賽車線已開啟（綠=油門、黃=滑行、紅=煞車）' : '⚪ 理想賽車線已關閉');
+        }
+
         function copyFullCode() {
-            // 建立乾淨的文件副本，移除已動態產生的 <canvas> 與提示文字，確保複製後開啟能正常重新建立 3D 建模與場景
             const clone = document.documentElement.cloneNode(true);
             const canvasContainer = clone.querySelector('#game-canvas-container');
             if (canvasContainer) canvasContainer.innerHTML = '';
@@ -955,7 +1232,6 @@ document.addEventListener('click',function(event){
             showToast('⏳ 正在載入 Blender 3D 模型...');
             loader.load(url, (gltf) => {
                 const model = gltf.scene;
-                // 自動縮放並對齊地面，讓任何尺寸的 Blender 模型都能剛好放進賽道
                 const box = new THREE.Box3().setFromObject(model);
                 const size = box.getSize(new THREE.Vector3());
                 const maxDim = Math.max(size.x, size.y, size.z, 0.001);
@@ -1053,6 +1329,19 @@ document.addEventListener('click',function(event){
             refreshHub();
         }
 
+        function setAiDifficulty(val) {
+            const num = Math.max(1, Math.min(100, parseInt(val, 10) || 60));
+            aiDifficulty = num;
+            const s1 = document.getElementById('team-ai-difficulty');
+            const s2 = document.getElementById('hub-ai-difficulty');
+            const v1 = document.getElementById('team-ai-difficulty-val');
+            const v2 = document.getElementById('hub-ai-difficulty-val');
+            if (s1) s1.value = String(num);
+            if (s2) s2.value = String(num);
+            if (v1) v1.textContent = String(num);
+            if (v2) v2.textContent = String(num);
+        }
+
         function upgradePart(part) {
             if (career.money < 500000) { showToast('資金不足！需要 $500,000'); return; }
             career.money -= 500000;
@@ -1087,7 +1376,7 @@ document.addEventListener('click',function(event){
         }
 
         function triggerPitStop() {
-            if (!raceActive || inPitStop) return;
+            if (!raceActive || inPitStop || isPaused) return;
             inPitStop = true;
             pitTimer = 2.5;
             const el = document.getElementById('pit-overlay');
@@ -1113,139 +1402,169 @@ document.addEventListener('click',function(event){
                 return customBlenderModel.clone();
             }
             const g = new THREE.Group();
-            // 升級為 MeshPhysicalMaterial PBR 材質（含鏡面透明烤漆 Clearcoat 層）
             const bodyMat = new THREE.MeshPhysicalMaterial({
                 color: primaryColor,
-                metalness: 0.72,
-                roughness: 0.18,
+                metalness: 0.62,
+                roughness: 0.16,
                 clearcoat: 1.0,
-                clearcoatRoughness: 0.06,
-                envMapIntensity: 1.35
+                clearcoatRoughness: 0.05,
+                envMapIntensity: 1.25
             });
             const accMat = new THREE.MeshPhysicalMaterial({
                 color: accentColor,
-                metalness: 0.55,
-                roughness: 0.22,
-                clearcoat: 0.85,
-                clearcoatRoughness: 0.1,
-                envMapIntensity: 1.25
+                metalness: 0.45,
+                roughness: 0.2,
+                clearcoat: 0.9,
+                clearcoatRoughness: 0.08,
+                envMapIntensity: 1.2
             });
             const carbonMat = new THREE.MeshStandardMaterial({
-                color: 0x18181b,
+                color: 0x161619,
                 metalness: 0.35,
-                roughness: 0.55,
+                roughness: 0.52,
                 normalMap: carbonNormalMap,
-                normalScale: new THREE.Vector2(0.85, 0.85),
-                envMapIntensity: 0.95
+                normalScale: new THREE.Vector2(0.9, 0.9),
+                envMapIntensity: 0.9
             });
             const tireMat = new THREE.MeshStandardMaterial({
                 color: 0x111113,
-                metalness: 0.05,
-                roughness: 0.92
+                metalness: 0.04,
+                roughness: 0.9
             });
             const rimMat = new THREE.MeshStandardMaterial({
-                color: 0xe4e4e7,
-                metalness: 0.95,
+                color: 0xe5e7eb,
+                metalness: 0.92,
                 roughness: 0.14,
-                envMapIntensity: 1.5
+                envMapIntensity: 1.4
             });
+            const pirelliRedMat = new THREE.MeshBasicMaterial({ color: 0xff1e2d });
+            const rainLightMat = new THREE.MeshBasicMaterial({ color: 0xff0000 });
+            const mirrorGlassMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, metalness: 1.0, roughness: 0.05 });
 
-            // 1. 空氣力學底板 (Floor & Diffuser)
-            const floor = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.08, 4.9), carbonMat);
-            floor.position.set(0, 0.22, -0.1);
+            const floor = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.08, 4.95), carbonMat);
+            floor.position.set(0, 0.2, -0.05);
             floor.castShadow = true;
             floor.receiveShadow = true;
             g.add(floor);
+            [-1.08, 1.08].forEach(xPos => {
+                const edge = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, 3.1), accMat);
+                edge.position.set(xPos, 0.24, 0.1);
+                g.add(edge);
+            });
 
-            // 2. 流線型單體橫殼車身 (Monocoque)
-            const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.52, 3.6), bodyMat);
-            chassis.position.set(0, 0.52, -0.1);
+            const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.48, 3.7), bodyMat);
+            chassis.position.set(0, 0.5, -0.15);
             chassis.castShadow = true;
             chassis.receiveShadow = true;
             g.add(chassis);
 
-            // 3. Blender 風格斜切側箱 (Sidepods)
-            [-0.82, 0.82].forEach(xPos => {
-                const pod = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.44, 2.25), bodyMat);
-                pod.position.set(xPos, 0.48, 0.35);
+            [-0.78, 0.78].forEach(xPos => {
+                const pod = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.42, 2.3), bodyMat);
+                pod.position.set(xPos, 0.46, 0.35);
                 pod.castShadow = true;
                 pod.receiveShadow = true;
                 g.add(pod);
-                const intake = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.28, 0.14), carbonMat);
-                intake.position.set(xPos, 0.52, -0.78);
+                const intake = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.24, 0.14), carbonMat);
+                intake.position.set(xPos, 0.52, -0.82);
                 g.add(intake);
-                const trim = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.08, 2.15), accMat);
-                trim.position.set(xPos, 0.68, 0.38);
+                const trim = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.07, 2.15), accMat);
+                trim.position.set(xPos, 0.66, 0.38);
                 g.add(trim);
+                const mirrorArm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.04, 0.06), carbonMat);
+                mirrorArm.position.set(xPos * 0.76, 0.76, -0.88);
+                g.add(mirrorArm);
+                const mirrorBody = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.1, 0.14), bodyMat);
+                mirrorBody.position.set(xPos * 0.9, 0.78, -0.9);
+                g.add(mirrorBody);
+                const mGlass = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.07), mirrorGlassMat);
+                mGlass.position.set(xPos * 0.9, 0.78, -0.82);
+                g.add(mGlass);
             });
 
-            // 4. 錐形鼻錐與多層前翼 (Nose Cone & Front Wing)
-            const nose = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.28, 2.0), accMat);
-            nose.position.set(0, 0.38, -2.55);
-            nose.rotation.x = 0.08;
+            const nose = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.24, 2.15), accMat);
+            nose.position.set(0, 0.36, -2.55);
+            nose.rotation.x = 0.09;
             nose.castShadow = true;
             g.add(nose);
 
-            const fWingMain = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.07, 0.68), carbonMat);
-            fWingMain.position.set(0, 0.22, -3.25);
+            const fWingMain = new THREE.Mesh(new THREE.BoxGeometry(2.58, 0.06, 0.7), carbonMat);
+            fWingMain.position.set(0, 0.2, -3.32);
             fWingMain.castShadow = true;
             g.add(fWingMain);
-            const fWingFlap = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.06, 0.35), accMat);
-            fWingFlap.position.set(0, 0.3, -3.12);
-            fWingFlap.rotation.x = -0.22;
-            g.add(fWingFlap);
-            [-1.28, 1.28].forEach(xPos => {
-                const endplate = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 0.72), bodyMat);
-                endplate.position.set(xPos, 0.34, -3.22);
+            const fWingFlap1 = new THREE.Mesh(new THREE.BoxGeometry(2.48, 0.05, 0.34), accMat);
+            fWingFlap1.position.set(0, 0.28, -3.18);
+            fWingFlap1.rotation.x = -0.22;
+            g.add(fWingFlap1);
+            const fWingFlap2 = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.05, 0.22), bodyMat);
+            fWingFlap2.position.set(0, 0.36, -3.02);
+            fWingFlap2.rotation.x = -0.28;
+            g.add(fWingFlap2);
+            [-1.3, 1.3].forEach(xPos => {
+                const endplate = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.36, 0.76), bodyMat);
+                endplate.position.set(xPos, 0.34, -3.28);
                 g.add(endplate);
             });
 
-            // 5. 引擎進氣口 (Airbox)、鯊魚鰭 (Shark Fin) 與雙層尾翼 (Rear Wing)
-            const airbox = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.42, 1.25), bodyMat);
-            airbox.position.set(0, 0.96, 0.65);
+            const airbox = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 1.25), bodyMat);
+            airbox.position.set(0, 0.92, 0.6);
             airbox.castShadow = true;
             g.add(airbox);
-            const sharkFin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.46, 1.45), accMat);
-            sharkFin.position.set(0, 1.02, 1.35);
+            const tCamStem = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.08), carbonMat);
+            tCamStem.position.set(0, 1.18, 0.25);
+            g.add(tCamStem);
+            const tCamBar = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.06, 0.14), accMat);
+            tCamBar.position.set(0, 1.26, 0.25);
+            g.add(tCamBar);
+
+            const sharkFin = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.44, 1.5), accMat);
+            sharkFin.position.set(0, 0.98, 1.38);
             sharkFin.castShadow = true;
             g.add(sharkFin);
 
-            const rWingLower = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.08, 0.46), carbonMat);
-            rWingLower.position.set(0, 1.15, 2.02);
+            const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.35, 12), rimMat);
+            exhaust.rotation.x = Math.PI / 2;
+            exhaust.position.set(0, 0.56, 2.08);
+            g.add(exhaust);
+            const rainLight = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.28, 0.08), rainLightMat);
+            rainLight.position.set(0, 0.34, 2.38);
+            g.add(rainLight);
+
+            const rWingLower = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.07, 0.48), carbonMat);
+            rWingLower.position.set(0, 1.14, 2.04);
             rWingLower.castShadow = true;
             g.add(rWingLower);
-            const rWingDrs = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.08, 0.32), accMat);
-            rWingDrs.position.set(0, 1.36, 2.15);
+            const rWingDrs = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.07, 0.34), accMat);
+            rWingDrs.position.set(0, 1.35, 2.18);
             rWingDrs.rotation.x = -0.18;
             rWingDrs.castShadow = true;
             g.add(rWingDrs);
-            [-1.04, 1.04].forEach(xPos => {
-                const rEnd = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.72, 0.62), bodyMat);
-                rEnd.position.set(xPos, 1.05, 2.05);
+            [-1.05, 1.05].forEach(xPos => {
+                const rEnd = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.74, 0.64), bodyMat);
+                rEnd.position.set(xPos, 1.04, 2.08);
                 g.add(rEnd);
             });
 
-            // 6. 駕駛艙與 Halo 保護環
-            const cockpit = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.36, 1.05), carbonMat);
-            cockpit.position.set(0, 0.78, -0.35);
+            const cockpit = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.34, 1.08), carbonMat);
+            cockpit.position.set(0, 0.75, -0.35);
             g.add(cockpit);
-            const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), accMat);
-            helmet.position.set(0, 0.96, -0.12);
+            const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 14), accMat);
+            helmet.position.set(0, 0.94, -0.12);
             g.add(helmet);
-            const halo = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.045, 8, 16, Math.PI), carbonMat);
+            const halo = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.045, 8, 16, Math.PI), carbonMat);
             halo.rotation.x = Math.PI / 2;
             halo.rotation.z = Math.PI;
-            halo.position.set(0, 0.98, -0.42);
+            halo.position.set(0, 0.96, -0.42);
             g.add(halo);
 
-            // 7. 輪胎、金屬輪框與前後懸吊支臂 (Wishbones)
-            const wheelGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.48, 20);
+            const wheelGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.48, 22);
             wheelGeo.rotateZ(Math.PI / 2);
-            const rimGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.50, 12);
+            const rimGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.50, 14);
             rimGeo.rotateZ(Math.PI / 2);
+            const stripeGeo = new THREE.TorusGeometry(0.36, 0.018, 6, 24);
+            stripeGeo.rotateY(Math.PI / 2);
             const armGeo = new THREE.BoxGeometry(0.95, 0.05, 0.08);
 
-            [[-1.18, 0.46, -1.82], [1.18, 0.46, -1.82], [-1.22, 0.46, 1.62], [1.22, 0.46, 1.62]].forEach(p => {
+            [[-1.18, 0.46, -1.85], [1.18, 0.46, -1.85], [-1.24, 0.46, 1.62], [1.24, 0.46, 1.62]].forEach(p => {
                 const w = new THREE.Mesh(wheelGeo, tireMat);
                 w.position.set(p[0], p[1], p[2]);
                 w.castShadow = true;
@@ -1254,12 +1573,101 @@ document.addEventListener('click',function(event){
                 const r = new THREE.Mesh(rimGeo, rimMat);
                 r.position.set(p[0], p[1], p[2]);
                 g.add(r);
+                const stripe = new THREE.Mesh(stripeGeo, pirelliRedMat);
+                stripe.position.set(p[0] + (p[0] > 0 ? 0.245 : -0.245), p[1], p[2]);
+                g.add(stripe);
                 const arm = new THREE.Mesh(armGeo, carbonMat);
                 arm.position.set(p[0] * 0.52, p[1], p[2]);
                 g.add(arm);
             });
 
             return g;
+        }
+
+        // 建立 3D 理想賽車線（綠＝油門、黃＝滑行、紅＝煞車）
+        function buildRacingLine(segs, halfW) {
+            const linePos = [];
+            const lineColors = [];
+            const cGreen = new THREE.Color(0x22c55e);
+            const cYellow = new THREE.Color(0xfacc15);
+            const cRed = new THREE.Color(0xef4444);
+
+            const pushLineQuad = (a, b, c, dPt, col, y) => {
+                linePos.push(a.x, y, a.z, b.x, y, b.z, c.x, y, c.z);
+                linePos.push(b.x, y, b.z, dPt.x, y, dPt.z, c.x, y, c.z);
+                for (let k = 0; k < 6; k++) {
+                    lineColors.push(col.r, col.g, col.b);
+                }
+            };
+
+            const lineHalfW = 1.35;
+            for (let i = 0; i < segs; i++) {
+                const t0 = i / segs;
+                const t1 = (i + 1) / segs;
+
+                // 計算前後方彎度，決定此段為煞車區（紅）、滑行區（黃）或油門區（綠）
+                let upcomingCurvature = 0;
+                for (let look = 1; look <= 10; look++) {
+                    const ta = (t0 + ((look - 1) / segs)) % 1;
+                    const tb = (t0 + (look / segs)) % 1;
+                    const v1 = trackCurve.getTangentAt(ta).normalize();
+                    const v2 = trackCurve.getTangentAt(tb).normalize();
+                    const ang = Math.acos(Math.max(-1, Math.min(1, v1.dot(v2))));
+                    upcomingCurvature = Math.max(upcomingCurvature, ang * (1.25 - look * 0.08));
+                }
+
+                const curAngle = (() => {
+                    const v1 = trackCurve.getTangentAt((t0 - 0.01 + 1) % 1).normalize();
+                    const v2 = trackCurve.getTangentAt((t0 + 0.01) % 1).normalize();
+                    return Math.acos(Math.max(-1, Math.min(1, v1.dot(v2))));
+                })();
+
+                let segColor = cGreen;
+                if (upcomingCurvature > 0.055 && curAngle < 0.065) {
+                    segColor = cRed; // 進彎前煞車
+                } else if (upcomingCurvature > 0.032 || curAngle > 0.05) {
+                    segColor = cYellow; // 滑行／彎中控制
+                }
+
+                // 外切內彎（Apex 走內側，直道走外側）
+                const signedTurn = (() => {
+                    const v1 = trackCurve.getTangentAt((t0 - 0.015 + 1) % 1).normalize();
+                    const v2 = trackCurve.getTangentAt((t0 + 0.015) % 1).normalize();
+                    return v1.x * v2.z - v1.z * v2.x;
+                })();
+                const apexOffset = Math.max(-0.55, Math.min(0.55, signedTurn * 9.0)) * halfW;
+
+                const p0 = trackCurve.getPointAt(t0);
+                const p1 = trackCurve.getPointAt(t1);
+                const tan0 = trackCurve.getTangentAt(t0).normalize();
+                const tan1 = trackCurve.getTangentAt(t1).normalize();
+                const r0 = new THREE.Vector3(-tan0.z, 0, tan0.x).normalize();
+                const r1 = new THREE.Vector3(-tan1.z, 0, tan1.x).normalize();
+
+                const center0 = p0.clone().addScaledVector(r0, apexOffset);
+                const center1 = p1.clone().addScaledVector(r1, apexOffset);
+
+                const l0 = center0.clone().addScaledVector(r0, -lineHalfW);
+                const rr0 = center0.clone().addScaledVector(r0, lineHalfW);
+                const l1 = center1.clone().addScaledVector(r1, -lineHalfW);
+                const rr1 = center1.clone().addScaledVector(r1, lineHalfW);
+
+                pushLineQuad(l0, rr0, l1, rr1, segColor, 0.09);
+            }
+
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(linePos, 3));
+            geo.setAttribute('color', new THREE.Float32BufferAttribute(lineColors, 3));
+            geo.computeVertexNormals();
+            const mat = new THREE.MeshBasicMaterial({
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.72,
+                side: THREE.DoubleSide
+            });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.visible = racingLineEnabled;
+            return mesh;
         }
 
         function buildTrack(idx) {
@@ -1280,7 +1688,6 @@ document.addEventListener('click',function(event){
                 trackSamples.push({ t, p: trackCurve.getPointAt(t) });
             }
 
-            // 小地圖投影
             let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
             trackSamples.forEach(s => {
                 minX = Math.min(minX, s.p.x); maxX = Math.max(maxX, s.p.x);
@@ -1308,7 +1715,6 @@ document.addEventListener('click',function(event){
                 return true;
             };
 
-            // 建立柏油路面、砂石緩衝區與紅白路緣石（合併幾何體）
             const roadPos = [], gravelPos = [], kerbRedPos = [], kerbWhitePos = [];
             const pushQuad = (arr, a, b, c, dPt, y) => {
                 arr.push(a.x, y, a.z, b.x, y, b.z, c.x, y, c.z);
@@ -1348,26 +1754,28 @@ document.addEventListener('click',function(event){
                 return m;
             };
             roadGroup.add(makeMesh(roadPos, new THREE.MeshPhysicalMaterial({
-                color: 0x262626,
-                roughness: 0.72,
-                metalness: 0.08,
+                color: 0x353840,
+                roughness: 0.68,
+                metalness: 0.1,
                 clearcoat: 0.22,
-                clearcoatRoughness: 0.45,
+                clearcoatRoughness: 0.42,
                 normalMap: asphaltNormalMap,
                 normalScale: new THREE.Vector2(1.2, 1.2)
             }), false, true));
             roadGroup.add(makeMesh(gravelPos, gravelMat, false, true));
-            roadGroup.add(makeMesh(kerbRedPos, new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 }), false, true));
-            roadGroup.add(makeMesh(kerbWhitePos, new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 }), false, true));
+            roadGroup.add(makeMesh(kerbRedPos, new THREE.MeshStandardMaterial({ color: 0xff1111, roughness: 0.42 }), false, true));
+            roadGroup.add(makeMesh(kerbWhitePos, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.42 }), false, true));
 
-            // 沿著整個賽道連續生成護欄 + 防拋網（每 1 段皆連接成完整圍欄）
+            racingLineMesh = buildRacingLine(segs, halfW);
+            roadGroup.add(racingLineMesh);
+
             const barrierBluePos = [], barrierWhitePos = [], fencePos = [];
             const pushWallQuad = (arr, p0, p1, y0, y1) => {
                 arr.push(p0.x, y0, p0.z, p1.x, y0, p1.z, p0.x, y1, p0.z);
                 arr.push(p1.x, y0, p1.z, p1.x, y1, p1.z, p0.x, y1, p0.z);
             };
-            const barrierWallMatBlue = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.5, side: THREE.DoubleSide });
-            const barrierWallMatWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5, side: THREE.DoubleSide });
+            const barrierWallMatBlue = new THREE.MeshStandardMaterial({ color: 0x0066ff, roughness: 0.38, side: THREE.DoubleSide });
+            const barrierWallMatWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.38, side: THREE.DoubleSide });
 
             for (let i = 0; i < segs; i++) {
                 const t0 = i / segs, t1 = (i + 1) / segs;
@@ -1377,7 +1785,6 @@ document.addEventListener('click',function(event){
                 const r1 = new THREE.Vector3(-tan1.z, 0, tan1.x).normalize();
 
                 [1, -1].forEach(side => {
-                    // 整個賽道 360 度內外兩側皆連續設置護欄與防拋網（含主直道看台前）
                     const bp0 = p0.clone().addScaledVector(r0, side * (halfW + 9.2));
                     const bp1 = p1.clone().addScaledVector(r1, side * (halfW + 9.2));
                     const targetBarrier = (Math.floor(i / 2) % 2 === 0) ? barrierBluePos : barrierWhitePos;
@@ -1389,7 +1796,6 @@ document.addEventListener('click',function(event){
             roadGroup.add(makeMesh(barrierWhitePos, barrierWallMatWhite, true, true));
             roadGroup.add(makeMesh(fencePos, fenceMat, false, false));
 
-            // 沿線護欄後方密集配置面向賽道的觀眾看台（使用 InstancedMesh 批次繪製）
             const standTransforms = [];
             const dummy = new THREE.Object3D();
             for (let i = 0; i < segs; i += 8) {
@@ -1436,10 +1842,8 @@ document.addEventListener('click',function(event){
                 roadGroup.add(baseInst, vipInst, roofInst);
             }
 
-            // 起終點拱門與主直道大型看台
             const startP = trackCurve.getPointAt(0);
             const startTan = trackCurve.getTangentAt(0).normalize();
-            const startRight = new THREE.Vector3(-startTan.z, 0, startTan.x).normalize();
             const arch = new THREE.Group();
             arch.position.copy(startP);
             arch.lookAt(startP.clone().add(startTan));
@@ -1448,16 +1852,31 @@ document.addEventListener('click',function(event){
             startLine.position.y = 0.04;
             arch.add(startLine);
 
-            // 主直道大型階梯看台（靠近賽道一側）
-            const mainStand = new THREE.Group();
-            // 內側加長維修區（離賽道較遠 + 前後斜向進出連接通道）
-            const pitLaneMat = new THREE.MeshStandardMaterial({ color: 0x3f3f46, roughness: 0.9 });
+            const mainGrandstand = new THREE.Group();
+            for (let gIdx = -3; gIdx <= 3; gIdx++) {
+                const segBase = new THREE.Mesh(new THREE.BoxGeometry(14, 11, 26), standBaseMat);
+                segBase.position.set(halfW + 22, 5.5, gIdx * 28);
+                segBase.castShadow = true;
+                segBase.receiveShadow = true;
+                mainGrandstand.add(segBase);
+
+                const segVip = new THREE.Mesh(new THREE.BoxGeometry(14.3, 3.8, 26), standGlassMat);
+                segVip.position.set(halfW + 22, 12.9, gIdx * 28);
+                mainGrandstand.add(segVip);
+
+                const segRoof = new THREE.Mesh(new THREE.BoxGeometry(16.5, 0.9, 27), standRoofMat);
+                segRoof.position.set(halfW + 21.5, 15.2, gIdx * 28);
+                segRoof.castShadow = true;
+                mainGrandstand.add(segRoof);
+            }
+            arch.add(mainGrandstand);
+
+            const pitLaneMat = new THREE.MeshStandardMaterial({ color: 0x454a54, roughness: 0.85 });
             const pitLane = new THREE.Mesh(new THREE.BoxGeometry(10, 0.06, 200), pitLaneMat);
             pitLane.position.set(-(halfW + 26), 0.02, 0);
             pitLane.receiveShadow = true;
             arch.add(pitLane);
 
-            // 維修區入口連接道 (Pit Entry) 與出口連接道 (Pit Exit)
             const pitEntry = new THREE.Mesh(new THREE.BoxGeometry(10, 0.06, 48), pitLaneMat);
             pitEntry.position.set(-(halfW + 13), 0.02, -118);
             pitEntry.rotation.y = -0.52;
@@ -1476,7 +1895,6 @@ document.addEventListener('click',function(event){
             pitGarage.receiveShadow = true;
             arch.add(pitGarage);
 
-            // 樹木（確保遠離賽道，使用 InstancedMesh 批次繪製）
             const treePositions = [];
             for (let i = 0; i < 65; i++) {
                 const ang = (i / 65) * Math.PI * 2;
@@ -1553,7 +1971,6 @@ document.addEventListener('click',function(event){
             aiDotsG.innerHTML = '';
 
             if (sessionType === 'race') {
-                // 20 台賽車依排位賽結果或車手積分順序發車（1 玩家 + 19 AI 含隊友）
                 aiDrivers.forEach((drv, idx) => {
                     const t = drv.team;
                     const mesh = createF1Car(t.color, t.accent);
@@ -1566,13 +1983,14 @@ document.addEventListener('click',function(event){
                     const gridSlot = (idx < qualifyingGridPos - 1) ? idx + 1 : idx + 2;
                     const startT = Math.max(0.002, (20 - gridSlot) * 0.0026);
                     const driverSkillBonus = (drv.pts / 423) * 0.000045;
+                    const diffMult = getAiSpeedMult();
 
                     aiCars.push({
                         mesh, dot,
                         name: drv.name,
                         t: startT,
                         offset: (gridSlot % 2 === 0 ? -0.35 : 0.35),
-                        baseSpeed: t.aiSpeed + driverSkillBonus,
+                        baseSpeed: (t.aiSpeed + driverSkillBonus) * diffMult,
                         totalProgress: startT
                     });
                 });
@@ -1606,6 +2024,7 @@ document.addEventListener('click',function(event){
             offTrackCount = 0;
             wasOffTrack = false;
             totalPenaltySec = 0;
+            isPaused = false;
             document.getElementById('hud-offtrack-count').textContent = '0/3';
             document.getElementById('hud-offtrack-count').className = 'text-emerald-400';
             document.getElementById('hud-penalty-badge').classList.add('hidden');
@@ -1626,10 +2045,10 @@ document.addEventListener('click',function(event){
 
             showScreen('screen-race');
             if (sessionType === 'qualifying') {
-                setErsMode(2); // 排位賽自動切換為「排位」電能模式
+                setErsMode(2);
                 showToast('⏱️ 排位賽開始！已自動切換至排位模式');
             } else {
-                setErsMode(1); // 正賽預設「正常」模式
+                setErsMode(1);
                 showToast(`🏁 正賽發車！起跑順位 P${qualifyingGridPos}`);
             }
             runStartLights();
@@ -1644,6 +2063,7 @@ document.addEventListener('click',function(event){
             let step = 0;
             clearInterval(window._lightTimer);
             window._lightTimer = setInterval(() => {
+                if (isPaused) return;
                 step++;
                 if (step <= 5) {
                     const el = document.getElementById('light-' + step);
@@ -1664,6 +2084,7 @@ document.addEventListener('click',function(event){
 
         function exitToHub() {
             raceActive = false;
+            isPaused = false;
             clearInterval(window._lightTimer);
             if (gameMode === 'career') { refreshHub(); showScreen('screen-hub'); }
             else showScreen('screen-menu');
@@ -1674,12 +2095,12 @@ document.addEventListener('click',function(event){
             raceActive = false;
 
             if (sessionType === 'qualifying') {
-                // 依車隊速度與圈速計算 20 位車手排位賽名次 (1-20)
                 const refLap = bestLapTime || 65;
                 const playerScore = refLap - ((selectedTeam.pts / 833) * 1.5);
                 let gridPos = 1;
+                const diffQualiOffset = getAiQualiOffset();
                 ALL_DRIVERS.filter(d => d.code !== replacedDriverCode).forEach(drv => {
-                    const aiSimLap = 58 + (1 - drv.team.pts / 833) * 10 - (drv.pts / 423) * 1.5 + (Math.random() * 2.5 - 1.2);
+                    const aiSimLap = 58 + diffQualiOffset + (1 - drv.team.pts / 833) * 10 - (drv.pts / 423) * 1.5 + (Math.random() * 2.5 - 1.2);
                     if (aiSimLap < playerScore) gridPos++;
                 });
                 qualifyingGridPos = Math.max(1, Math.min(20, gridPos));
@@ -1740,6 +2161,19 @@ document.addEventListener('click',function(event){
         function setControlKey(e, isDown) {
             const code = e.code || '';
             const k = (e.key || '').toLowerCase();
+            if (isDown && (code === 'Escape' || e.key === 'Escape') && !e.repeat) {
+                const helpModal = document.getElementById('modal-help');
+                if (helpModal && !helpModal.classList.contains('hidden')) {
+                    toggleHelp(false);
+                    return;
+                }
+                if (raceActive || isPaused) {
+                    e.preventDefault();
+                    togglePause();
+                    return;
+                }
+            }
+            if (isPaused) return;
             if (code === 'KeyW' || k === 'w' || code === 'ArrowUp' || e.key === 'ArrowUp') {
                 keys.w = isDown; if (raceActive) e.preventDefault();
             }
@@ -1769,7 +2203,7 @@ document.addEventListener('click',function(event){
         function bindTouch(id, keyName) {
             const el = document.getElementById(id);
             if (!el) return;
-            const down = (e) => { e.preventDefault(); keys[keyName] = true; };
+            const down = (e) => { if (isPaused) return; e.preventDefault(); keys[keyName] = true; };
             const up = (e) => { e.preventDefault(); keys[keyName] = false; };
             el.addEventListener('touchstart', down, { passive: false });
             el.addEventListener('touchend', up, { passive: false });
@@ -1794,10 +2228,14 @@ document.addEventListener('click',function(event){
 
         function animate(now) {
             requestAnimationFrame(animate);
+            if (isPaused) {
+                lastTime = now;
+                renderer.render(scene, camera);
+                return;
+            }
             const dt = Math.min((now - lastTime) / 1000, 0.05);
             lastTime = now;
 
-            // 更新 Volumetric Clouds 體積雲緩慢飄動
             if (cloudGroup && cloudGroup.visible) {
                 for (let i = 0; i < cloudClusters.length; i++) {
                     const c = cloudClusters[i];
@@ -1822,7 +2260,6 @@ document.addEventListener('click',function(event){
                 if (lightsOut) {
                     raceTime += dt;
 
-                    // 維修區換胎與充電倒數
                     if (inPitStop) {
                         pitTimer -= dt;
                         player.speed = Math.min(player.speed, 40);
@@ -1838,23 +2275,19 @@ document.addEventListener('click',function(event){
                         }
                     }
 
-                    // ERS 電能模式與極速計算 (km/h)
                     let activeMode = ERS_MODES[ersModeIndex];
                     if (keys.boost && player.ers > 1) activeMode = ERS_MODES[3];
 
                     const ersUpgradeBonus = (career.upgrades.ers - 1) * 0.03;
                     if (!inPitStop) {
                         if (keys.s && player.speed > 20) {
-                            // 踩煞車動能回收 (MGU-K Regen) 快速充電
                             player.ers = Math.min(100, player.ers + 36 * dt);
                         } else if (player.ers <= 0 && activeMode.drainRate > 0) {
-                            activeMode = ERS_MODES[0]; // 電量耗盡自動進入回收模式
+                            activeMode = ERS_MODES[0];
                         } else if (activeMode.drainRate > 0) {
-                            // 正常 / 排位 / 超車模式下，踩油門會依速率消耗電量
                             const throttleFactor = keys.w ? 1.0 : 0.25;
                             player.ers = Math.max(0, Math.min(100, player.ers - activeMode.drainRate * throttleFactor * dt));
                         } else {
-                            // 回收模式自動充電
                             player.ers = Math.max(0, Math.min(100, player.ers - activeMode.drainRate * dt));
                         }
                     }
@@ -1890,7 +2323,6 @@ document.addEventListener('click',function(event){
 
                         player.t = findNearestTrackT(player.x, player.z);
 
-                        // 可超出賽道，但累計超出 3 次罰時 +5 秒
                         const nearestP = trackCurve.getPointAt(player.t);
                         const nearestTan = trackCurve.getTangentAt(player.t).normalize();
                         const nearestRight = new THREE.Vector3(-nearestTan.z, 0, nearestTan.x).normalize();
@@ -1901,7 +2333,6 @@ document.addEventListener('click',function(event){
                         const latDist = relX * nearestRight.x + relZ * nearestRight.z;
                         const isOffTrack = Math.abs(latDist) > trackLimitDist;
 
-                        // 護欄實體碰撞：撞到護欄會減速且撞不過去（起終點內側加長的維修區出入口保留通行）
                         const inPitOpening = (latDist < 0 && (player.t < 0.09 || player.t > 0.91));
                         if (!inPitOpening && Math.abs(latDist) > barrierDist) {
                             const clampedLat = Math.sign(latDist) * barrierDist;
@@ -1912,7 +2343,6 @@ document.addEventListener('click',function(event){
                         }
 
                         if (isOffTrack) {
-                            // 超出賽道（砂石區/草地）明顯減速
                             player.speed *= Math.max(0, 1 - 1.85 * dt);
                             if (player.speed > 130) player.speed = Math.max(130, player.speed - 90 * dt);
                             if (!wasOffTrack && !inPitStop) {
@@ -1961,7 +2391,6 @@ document.addEventListener('click',function(event){
                         forwardDir.copy(ptan);
                     }
 
-                    // 賽段與單圈計時判定
                     if (currentSector === 0 && prevT < 1 / 3 && player.t >= 1 / 3) {
                         recordSector(0, raceTime - sectorStartTime);
                         sectorStartTime = raceTime;
@@ -1989,7 +2418,6 @@ document.addEventListener('click',function(event){
                     }
                     player.totalProgress = (player.lap - 1) + player.t;
 
-                    // 更新 AI 對手
                     aiCars.forEach(ai => {
                         const aiCurve = getCurveFactor(ai.t);
                         const aiCornerMult = Math.max(0.55, 1 - Math.max(0, aiCurve - 0.045) * 1.1);
@@ -2011,18 +2439,15 @@ document.addEventListener('click',function(event){
                     });
                 }
 
-                // 放置玩家賽車
                 const pDir = new THREE.Vector3(Math.sin(player.heading), 0, Math.cos(player.heading));
                 playerCarMesh.position.set(player.x, 0, player.z);
                 playerCarMesh.lookAt(player.x + pDir.x, 0, player.z + pDir.z);
                 playerCarMesh.rotateY(Math.PI);
 
-                // 跟隨玩家更新 Shadow Map 陰影投射中心
                 dirLight.target.position.set(player.x, 0, player.z);
                 dirLight.position.set(player.x + 160, 260, player.z + 120);
                 dirLight.target.updateMatrixWorld();
 
-                // 平滑追焦鏡頭
                 camPosDesired.copy(playerCarMesh.position)
                     .addScaledVector(pDir, -11.5)
                     .add(new THREE.Vector3(0, 4.6, 0));
@@ -2030,16 +2455,14 @@ document.addEventListener('click',function(event){
                 camTarget.copy(playerCarMesh.position).addScaledVector(pDir, 12);
                 camera.lookAt(camTarget);
 
-                // 更新 Screen Space Reflections (SSR) 螢幕空間反射高光位置與強度
                 if (ssrOverlay) {
-                    const ssrX = 50 - player.steerInput * 16;
-                    const ssrY = 66 + Math.min(14, (player.speed / 350) * 14);
+                    const ssrX = 50 - player.steerInput * 14;
+                    const ssrY = 68 + Math.min(12, (player.speed / 350) * 12);
                     ssrOverlay.style.setProperty('--ssr-x', ssrX.toFixed(1) + '%');
                     ssrOverlay.style.setProperty('--ssr-y', ssrY.toFixed(1) + '%');
-                    ssrOverlay.style.opacity = (0.14 + Math.min(0.22, (player.speed / 350) * 0.22)).toFixed(2);
+                    ssrOverlay.style.opacity = (0.09 + Math.min(0.14, (player.speed / 350) * 0.14)).toFixed(2);
                 }
 
-                // 更新 HUD
                 const kmh = Math.round(player.speed);
                 const totalLaps = (sessionType === 'qualifying') ? 1 : td.laps;
                 document.getElementById('hud-speed').textContent = kmh;
